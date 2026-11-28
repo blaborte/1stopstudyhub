@@ -335,7 +335,7 @@
   <div class="hero-inner">
     <div class="exam-badge"><div class="bl-circle">BL</div><span>AWS Certified Solutions Architect – Associate SAA-C03</span></div>
     <h1>Practice <span class="accent">Tests</span></h1>
-    <p class="hero-sub">20 original questions across all 4 SAA-C03 domains, each with per-option rationale. Choose session length and timer, then start.</p>
+    <p class="hero-sub">50 original questions across all 4 SAA-C03 domains, each with per-option rationale. Choose session length and timer, then start.</p>
   </div>
 </div>
 
@@ -347,6 +347,8 @@
       <div class="setup-section-label">Select Practice Test(s) — tap to toggle, pick one or more</div>
       <div class="option-grid cols-auto" id="test-select-grid">
         <div class="opt-btn selected" data-test="1" onclick="toggleTest(this,1)"><span class="ob-val">Practice Test 1</span><span class="ob-lbl">20 Questions</span></div>
+        <div class="opt-btn" data-test="2" onclick="toggleTest(this,2)"><span class="ob-val">Practice Test 2</span><span class="ob-lbl">30 Questions · Advanced</span></div>
+        <div class="opt-btn" data-test="all" onclick="toggleTest(this,'all')"><span class="ob-val">All Practice Tests</span><span class="ob-lbl">50 Questions</span></div>
       </div>
     </div>
     <div class="setup-section">
@@ -752,6 +754,464 @@ const SAA_Q = [
   "domain": "Design Cost-Optimized Architectures"
  }
 ];
+const SAA_Q2 = [
+ {
+  "d": "1",
+  "q": "A company with many AWS accounts needs a centralized, tamper-resistant record of all API activity across every account and Region, retained for 7 years and readable only by the security team. Which design meets this?",
+  "opts": [
+   "A. An organization trail delivering to an S3 bucket in a dedicated log-archive account, with log file validation and S3 Object Lock",
+   "B. A separate trail in each account writing to a bucket in that same account",
+   "C. CloudWatch Logs in each account with a 7-day retention period",
+   "D. An AWS Config aggregator in the management account"
+  ],
+  "ans": [
+   0
+  ],
+  "exp": "A is correct: an organization trail captures every member account and Region centrally, a separate log-archive account limits access, log file validation detects tampering, and Object Lock makes retained logs immutable. B is wrong because account-local buckets can be altered or deleted by administrators of each account, so the records are neither centralized nor tamper-resistant. C is wrong because a 7-day retention period falls far short of the 7-year requirement, and CloudWatch Logs alone does not provide immutability. D is wrong because Config records resource configuration changes, not API activity, so it does not replace CloudTrail.",
+  "domain": "Design Secure Architectures"
+ },
+ {
+  "d": "1",
+  "q": "A Lambda function in a VPC must read a database password. The company forbids hardcoded secrets and requires least privilege. What should the architect do?",
+  "opts": [
+   "A. Store the password in a Lambda environment variable using the default encryption",
+   "B. Store it in Secrets Manager and grant the function execution role secretsmanager:GetSecretValue on that secret only",
+   "C. Create an IAM user, embed its access keys in the code, and grant it AdministratorAccess",
+   "D. Put the password in a public SSM parameter so the function can read it"
+  ],
+  "ans": [
+   1
+  ],
+  "exp": "A is wrong because environment variables keep the secret in function configuration, where it is visible to anyone who can read the configuration and it is not rotated automatically. B is correct: the secret stays out of the code, access is granted through the execution role, and scoping the permission to one secret ARN follows least privilege. C is wrong because embedded long-term keys can leak, and AdministratorAccess violates least privilege. D is wrong because a public parameter exposes the password to anyone, which defeats the purpose of protecting it.",
+  "domain": "Design Secure Architectures"
+ },
+ {
+  "d": "1",
+  "q": "Which TWO actions together protect an internet-facing application behind an Application Load Balancer against both large DDoS attacks and common application-layer exploits? (Select TWO)",
+  "opts": [
+   "A. Subscribe to AWS Shield Advanced",
+   "B. Attach an AWS WAF web ACL",
+   "C. Enable Amazon Macie",
+   "D. Run Amazon Inspector scans weekly",
+   "E. Enable AWS Config conformance packs"
+  ],
+  "ans": [
+   0,
+   1
+  ],
+  "exp": "A is correct: Shield Advanced provides enhanced DDoS detection and mitigation plus access to the Shield Response Team and cost protection. B is correct: WAF blocks application-layer attacks such as SQL injection and cross-site scripting using managed or custom rules. C is wrong because Macie discovers sensitive data in S3 and does not mitigate network or web attacks. D is wrong because Inspector finds vulnerabilities in workloads but does not block attacks in real time. E is wrong because Config conformance packs evaluate resource compliance and do not filter traffic.",
+  "domain": "Design Secure Architectures",
+  "multi": true
+ },
+ {
+  "d": "1",
+  "q": "A mobile app must let users sign in with Google or Facebook and then upload files directly to S3 using temporary, user-scoped AWS credentials. Which combination fits?",
+  "opts": [
+   "A. IAM users created for each mobile user",
+   "B. Amazon Cognito user pool for federation plus a Cognito identity pool to issue temporary AWS credentials",
+   "C. A shared IAM role whose keys are compiled into the app",
+   "D. AWS Directory Service Simple AD"
+  ],
+  "ans": [
+   1
+  ],
+  "exp": "A is wrong because creating an IAM user per mobile user does not scale and relies on long-term credentials. B is correct: the user pool handles social sign-in and the identity pool exchanges the resulting tokens for temporary credentials scoped by IAM roles. C is wrong because keys compiled into the app can be extracted by anyone, and a shared role gives no per-user scoping. D is wrong because Simple AD is a directory service and does not provide social sign-in or temporary credentials for mobile apps.",
+  "domain": "Design Secure Architectures"
+ },
+ {
+  "d": "1",
+  "q": "A compliance rule states that every request to a bucket must use TLS. How should the architect enforce this?",
+  "opts": [
+   "A. Enable default encryption on the bucket",
+   "B. Add a bucket policy that denies s3:* when aws:SecureTransport is false",
+   "C. Enable S3 Versioning",
+   "D. Place the bucket in a private subnet"
+  ],
+  "ans": [
+   1
+  ],
+  "exp": "A is wrong because default encryption protects data at rest and does not control whether requests use TLS in transit. B is correct: a Deny statement conditioned on aws:SecureTransport being false rejects any request made over plain HTTP. C is wrong because versioning preserves object versions and has no effect on transport encryption. D is wrong because S3 buckets are not placed in subnets, so this is not a valid control.",
+  "domain": "Design Secure Architectures"
+ },
+ {
+  "d": "1",
+  "q": "A SaaS provider wants hundreds of customer VPCs, some with overlapping CIDR ranges, to consume its service privately with connections allowed only from the customer to the service. What should it use?",
+  "opts": [
+   "A. VPC peering with each customer",
+   "B. AWS PrivateLink with the service behind a Network Load Balancer",
+   "C. A transit gateway attached to every customer VPC",
+   "D. Public IP addresses restricted by security groups"
+  ],
+  "ans": [
+   1
+  ],
+  "exp": "A is wrong because peering does not support overlapping CIDRs, creates routing between whole networks, and does not scale to hundreds of VPCs. B is correct: PrivateLink exposes the service through endpoints in each customer VPC, works with overlapping CIDRs, and is unidirectional from consumer to provider. C is wrong because a transit gateway cannot route between overlapping CIDRs and exposes network-level connectivity instead of a single service. D is wrong because public endpoints expose the service to the internet and rely on weaker network-level controls.",
+  "domain": "Design Secure Architectures"
+ },
+ {
+  "d": "1",
+  "q": "An encrypted EBS snapshot created with the default aws/ebs key must be shared with another AWS account. What is required?",
+  "opts": [
+   "A. Share the snapshot directly, since the default key is accessible to all accounts",
+   "B. Copy the snapshot re-encrypting it with a customer managed KMS key, then share the key and the snapshot with the other account",
+   "C. Make the snapshot public",
+   "D. Export the snapshot to S3 unencrypted"
+  ],
+  "ans": [
+   1
+  ],
+  "exp": "A is wrong because the AWS managed aws/ebs key cannot be shared with other accounts, so the target account could not use the snapshot. B is correct: the AWS managed aws/ebs key cannot be shared, so the snapshot must be re-encrypted under a customer managed key whose key policy permits the target account. C is wrong because public sharing is not permitted for encrypted snapshots and would be inappropriate for sensitive data. D is wrong because exporting unencrypted data removes protection and is not how snapshots are shared across accounts.",
+  "domain": "Design Secure Architectures"
+ },
+ {
+  "d": "1",
+  "q": "A company must automatically discover and classify personally identifiable information stored across S3 buckets in many accounts and alert the security team. Which service should be used?",
+  "opts": [
+   "A. Amazon Macie",
+   "B. Amazon GuardDuty",
+   "C. Amazon Detective",
+   "D. AWS Artifact"
+  ],
+  "ans": [
+   0
+  ],
+  "exp": "A is correct: Macie uses machine learning and pattern matching to find sensitive data in S3, supports multiple accounts through Organizations, and emits findings to EventBridge. B is wrong because GuardDuty detects malicious activity and threats rather than classifying data content. C is wrong because Detective helps investigate findings and does not scan S3 data for PII. D is wrong because Artifact provides compliance reports and agreements, not data discovery.",
+  "domain": "Design Secure Architectures"
+ },
+ {
+  "d": "1",
+  "q": "A company wants employees to sign in once with corporate directory credentials and receive role-based access to dozens of AWS accounts through a single portal. What is the best solution?",
+  "opts": [
+   "A. IAM users and passwords created in every account",
+   "B. AWS IAM Identity Center connected to the corporate identity provider, using permission sets",
+   "C. Cognito user pools in each account",
+   "D. Shared root account credentials in a password manager"
+  ],
+  "ans": [
+   1
+  ],
+  "exp": "A is wrong because per-account IAM users create many credentials to manage and give no single sign-on experience. B is correct: IAM Identity Center provides workforce single sign-on across accounts, integrates with external identity providers, and assigns access through permission sets. C is wrong because Cognito user pools target application end users, not workforce access to AWS accounts. D is wrong because sharing root credentials violates AWS security best practices and removes accountability.",
+  "domain": "Design Secure Architectures"
+ },
+ {
+  "d": "2",
+  "q": "An application needs a relational database across two Regions with near-zero data loss, replication typically under a second, and managed failover in under a minute. Which option fits best?",
+  "opts": [
+   "A. Amazon Aurora Global Database",
+   "B. Cross-Region copy of RDS snapshots every hour",
+   "C. RDS Multi-AZ in one Region",
+   "D. Amazon S3 Cross-Region Replication of database backups"
+  ],
+  "ans": [
+   0
+  ],
+  "exp": "A is correct: Aurora Global Database replicates storage across Regions with typical lag under a second and supports managed cross-Region failover with a recovery time near a minute. B is wrong because hourly snapshot copies imply up to an hour of data loss and slow restores. C is wrong because Multi-AZ protects against AZ failure within a single Region and does not provide a second Region. D is wrong because backup replication gives a restore point, not a continuously replicated live database.",
+  "domain": "Design Resilient Architectures"
+ },
+ {
+  "d": "2",
+  "q": "Orders for each customer must be processed exactly once and in the order received, while different customers can be processed in parallel. What should the architect use?",
+  "opts": [
+   "A. A standard SQS queue",
+   "B. An SQS FIFO queue using the customer ID as the message group ID",
+   "C. An SNS standard topic",
+   "D. A Kinesis Data Firehose delivery stream"
+  ],
+  "ans": [
+   1
+  ],
+  "exp": "A is wrong because standard queues offer at-least-once delivery and best-effort ordering, so duplicates and reordering are possible. B is correct: FIFO queues preserve order within a message group and provide exactly-once processing, and using the customer ID as the group lets customers be processed in parallel. C is wrong because SNS standard topics do not guarantee ordering or deduplicate messages. D is wrong because Firehose loads streaming data into destinations such as S3 and is not an ordered work queue.",
+  "domain": "Design Resilient Architectures"
+ },
+ {
+  "d": "2",
+  "q": "Some messages sent to an SQS queue repeatedly fail processing and must be isolated for later analysis after five attempts. What should be configured?",
+  "opts": [
+   "A. Increase the visibility timeout to 12 hours",
+   "B. A dead-letter queue with maxReceiveCount set to 5",
+   "C. Enable long polling",
+   "D. Switch the queue to FIFO"
+  ],
+  "ans": [
+   1
+  ],
+  "exp": "A is wrong because a longer visibility timeout only delays redelivery and does not isolate failing messages. B is correct: a redrive policy moves a message to the dead-letter queue after it has been received five times without deletion. C is wrong because long polling reduces empty responses and cost but does not handle failures. D is wrong because FIFO changes ordering semantics and does not by itself isolate poison messages.",
+  "domain": "Design Resilient Architectures"
+ },
+ {
+  "d": "2",
+  "q": "During Auto Scaling scale-in events, users sometimes lose in-flight requests because instances terminate immediately. What should be adjusted?",
+  "opts": [
+   "A. Increase the ALB target group deregistration delay so in-flight requests can complete",
+   "B. Disable health checks",
+   "C. Use a larger instance type",
+   "D. Move the instances to a public subnet"
+  ],
+  "ans": [
+   0
+  ],
+  "exp": "A is correct: a longer deregistration delay lets the load balancer stop sending new requests while existing ones finish before the instance is terminated. B is wrong because disabling health checks would route traffic to unhealthy instances and worsen reliability. C is wrong because instance size does not change how termination interacts with in-flight requests. D is wrong because subnet type has no relation to connection draining.",
+  "domain": "Design Resilient Architectures"
+ },
+ {
+  "d": "2",
+  "q": "A global application needs low-latency reads and writes in two Regions, with each Region able to continue operating if the other fails. Which database solution is appropriate?",
+  "opts": [
+   "A. DynamoDB global tables",
+   "B. RDS read replica in the second Region",
+   "C. ElastiCache Redis in one Region",
+   "D. DynamoDB table with on-demand backups"
+  ],
+  "ans": [
+   0
+  ],
+  "exp": "A is correct: global tables provide fully managed multi-Region, multi-active replication so both Regions can serve reads and writes. B is wrong because a cross-Region read replica is read-only until promoted, so writes in the second Region are not supported. C is wrong because ElastiCache is an in-memory cache and not a durable multi-Region database. D is wrong because backups allow restoration but do not provide live multi-Region operation.",
+  "domain": "Design Resilient Architectures"
+ },
+ {
+  "d": "2",
+  "q": "Which TWO changes remove the dependency on sticky sessions so a web tier can scale and survive instance failures? (Select TWO)",
+  "opts": [
+   "A. Store session data in Amazon ElastiCache for Redis",
+   "B. Store session data in DynamoDB with a TTL attribute",
+   "C. Store session data on instance store volumes",
+   "D. Rely on ALB stickiness only",
+   "E. Use a larger instance type for each server"
+  ],
+  "ans": [
+   0,
+   1
+  ],
+  "exp": "A is correct: an external in-memory store lets any instance read the session, so instances become stateless. B is correct: DynamoDB is a durable external store, and TTL expires old sessions automatically. C is wrong because instance store data is lost when the instance fails or stops, which defeats resilience. D is wrong because stickiness pins users to one instance, so that instance failing still loses the session. E is wrong because a larger instance does nothing to make sessions survive a failure.",
+  "domain": "Design Resilient Architectures",
+  "multi": true
+ },
+ {
+  "d": "2",
+  "q": "A compliance requirement states that 99.99% of S3 objects must be replicated to another Region within 15 minutes. What should be enabled?",
+  "opts": [
+   "A. S3 Cross-Region Replication with S3 Replication Time Control (RTC)",
+   "B. S3 Lifecycle transition to Glacier",
+   "C. S3 Transfer Acceleration",
+   "D. S3 Event Notifications to Lambda that copy objects"
+  ],
+  "ans": [
+   0
+  ],
+  "exp": "A is correct: RTC backs replication with an SLA of replicating 99.99% of objects within 15 minutes and provides replication metrics. B is wrong because lifecycle transitions change storage class and do not replicate data to another Region. C is wrong because Transfer Acceleration speeds uploads and is unrelated to replication. D is wrong because a custom copy function provides no replication SLA and adds operational burden.",
+  "domain": "Design Resilient Architectures"
+ },
+ {
+  "d": "2",
+  "q": "To protect against ransomware, backups must be copied to a separate account and Region and cannot be deleted before their retention period ends, even by administrators. What should be used?",
+  "opts": [
+   "A. AWS Backup with cross-account, cross-Region copy and Backup Vault Lock",
+   "B. Manual snapshots stored in the same account",
+   "C. Daily cron jobs that copy files to another EC2 instance",
+   "D. Enable S3 Versioning only"
+  ],
+  "ans": [
+   0
+  ],
+  "exp": "A is correct: AWS Backup can copy recovery points to another account and Region, and Vault Lock enforces write-once retention that prevents early deletion. B is wrong because snapshots in the same account can be deleted by a compromised administrator. C is wrong because copies on another instance are unmanaged and can be encrypted or removed by the same attacker. D is wrong because versioning helps recover prior object versions but does not offer immutable, cross-account backup control.",
+  "domain": "Design Resilient Architectures"
+ },
+ {
+  "d": "3",
+  "q": "A team needs to run ad-hoc SQL queries over hundreds of terabytes of log data in S3, queried only occasionally, without managing servers. How can performance and cost be optimized?",
+  "opts": [
+   "A. Amazon Athena over data stored in a partitioned columnar format such as Parquet",
+   "B. A permanently running Amazon Redshift cluster",
+   "C. Load the data into a large RDS instance",
+   "D. A permanently running EMR cluster"
+  ],
+  "ans": [
+   0
+  ],
+  "exp": "A is correct: Athena is serverless and charges per data scanned, so partitioning and Parquet greatly reduce scanned data, cost, and query time. B is wrong because an always-on Redshift cluster costs money even when idle and suits frequent heavy analytics. C is wrong because RDS is not designed for hundreds of terabytes of analytical data. D is wrong because an always-on EMR cluster adds management overhead and idle cost for occasional queries.",
+  "domain": "Design High-Performing Architectures"
+ },
+ {
+  "d": "3",
+  "q": "A clickstream pipeline must ingest data in real time, let several independent applications consume it, and allow replay of the last 24 hours. Which service should be used?",
+  "opts": [
+   "A. Amazon Kinesis Data Streams",
+   "B. Amazon Kinesis Data Firehose",
+   "C. A standard SQS queue",
+   "D. An SNS topic"
+  ],
+  "ans": [
+   0
+  ],
+  "exp": "A is correct: Data Streams retains records so multiple consumers can read independently and replay data, with enhanced fan-out for dedicated throughput. B is wrong because Firehose delivers data to destinations and does not support multiple independent consumers or replay. C is wrong because SQS removes messages once consumed, so there is no replay for multiple consumers. D is wrong because SNS pushes messages to subscribers without retention or replay.",
+  "domain": "Design High-Performing Architectures"
+ },
+ {
+  "d": "3",
+  "q": "Spiky traffic causes many concurrent Lambda executions to exhaust RDS database connections. Which service helps most with minimal code change?",
+  "opts": [
+   "A. Amazon RDS Proxy",
+   "B. A larger RDS storage volume",
+   "C. Amazon CloudFront",
+   "D. AWS Direct Connect"
+  ],
+  "ans": [
+   0
+  ],
+  "exp": "A is correct: RDS Proxy pools and shares database connections, reducing connection overhead and protecting the database from spikes. B is wrong because extra storage does not increase available connections. C is wrong because CloudFront caches content at the edge and does not manage database connections. D is wrong because Direct Connect is a dedicated network link unrelated to connection pooling.",
+  "domain": "Design High-Performing Architectures"
+ },
+ {
+  "d": "3",
+  "q": "A multiplayer game uses UDP and needs static anycast IP addresses, traffic entering the AWS network at the nearest edge, and fast failover between Regional endpoints. Which service fits?",
+  "opts": [
+   "A. AWS Global Accelerator",
+   "B. Amazon CloudFront",
+   "C. Route 53 simple routing",
+   "D. S3 Transfer Acceleration"
+  ],
+  "ans": [
+   0
+  ],
+  "exp": "A is correct: Global Accelerator provides two static anycast IPs, supports TCP and UDP, routes over the AWS global network, and shifts traffic quickly between healthy endpoints. B is wrong because CloudFront is built for HTTP/HTTPS content delivery and does not carry arbitrary UDP game traffic. C is wrong because simple routing gives DNS answers with no performance routing or health-based failover. D is wrong because Transfer Acceleration accelerates S3 uploads only.",
+  "domain": "Design High-Performing Architectures"
+ },
+ {
+  "d": "3",
+  "q": "A company must move 80 TB from its data center in about two weeks. Its internet link is 100 Mbps and the transfer is one-time. What should the architect recommend?",
+  "opts": [
+   "A. Upload over the internet using multipart upload",
+   "B. AWS Snowball Edge devices",
+   "C. AWS Site-to-Site VPN",
+   "D. AWS Storage Gateway volume gateway"
+  ],
+  "ans": [
+   1
+  ],
+  "exp": "A is wrong because at 100 Mbps, 80 TB would take roughly 70 days or more, far beyond two weeks. B is correct: Snowball Edge devices are shipped to the site, loaded locally, and returned to AWS, fitting a large one-time transfer in the time frame. C is wrong because a VPN runs over the same limited bandwidth and adds no speed. D is wrong because Storage Gateway still depends on the available network bandwidth for uploading data.",
+  "domain": "Design High-Performing Architectures"
+ },
+ {
+  "d": "3",
+  "q": "On-premises applications need low-latency NFS access to files while the durable copy lives in S3. Which solution meets this?",
+  "opts": [
+   "A. AWS Storage Gateway: S3 File Gateway",
+   "B. Amazon EBS attached to on-premises servers",
+   "C. Amazon S3 Glacier Vault",
+   "D. AWS DataSync scheduled once a month"
+  ],
+  "ans": [
+   0
+  ],
+  "exp": "A is correct: S3 File Gateway exposes NFS or SMB shares locally, caches recently used data for low latency, and stores the objects durably in S3. B is wrong because EBS volumes cannot be attached to on-premises servers. C is wrong because Glacier vaults are for archival storage and cannot be mounted as a file share. D is wrong because monthly DataSync copies data on a schedule and does not provide live file share access.",
+  "domain": "Design High-Performing Architectures"
+ },
+ {
+  "d": "3",
+  "q": "A tightly coupled HPC workload needs the lowest possible network latency and highest throughput between nodes. What should be configured?",
+  "opts": [
+   "A. EFA-enabled instances in a cluster placement group",
+   "B. Instances spread across multiple Regions",
+   "C. A spread placement group with burstable instances",
+   "D. Instances behind a Network Load Balancer"
+  ],
+  "ans": [
+   0
+  ],
+  "exp": "A is correct: a cluster placement group packs instances close together within an AZ, and Elastic Fabric Adapter gives low-latency, high-throughput inter-node communication for HPC. B is wrong because spreading across Regions increases latency substantially. C is wrong because a spread placement group minimizes correlated failure rather than latency, and burstable instances are unsuited to sustained HPC. D is wrong because a load balancer is for distributing client traffic and not for node-to-node HPC communication.",
+  "domain": "Design High-Performing Architectures"
+ },
+ {
+  "d": "4",
+  "q": "NAT gateway data processing charges are high because private instances send large volumes of data to S3 and DynamoDB. How can the cost be reduced?",
+  "opts": [
+   "A. Create gateway VPC endpoints for S3 and DynamoDB",
+   "B. Add more NAT gateways in each AZ",
+   "C. Move the instances to public subnets with Elastic IPs",
+   "D. Enable VPC Flow Logs"
+  ],
+  "ans": [
+   0
+  ],
+  "exp": "A is correct: gateway endpoints send traffic to these services over the AWS network with no hourly or data processing charge. B is wrong because additional NAT gateways add hourly cost and data processing while not removing the traffic. C is wrong because public subnets with Elastic IPs weaken security and still incur other costs. D is wrong because Flow Logs record traffic and add cost without reducing data processing charges.",
+  "domain": "Design Cost-Optimized Architectures"
+ },
+ {
+  "d": "4",
+  "q": "An API receives sporadic requests with long idle periods. The company wants to minimize cost and operational effort. Which architecture is best?",
+  "opts": [
+   "A. Amazon API Gateway with AWS Lambda",
+   "B. Amazon EC2 Reserved Instances behind an ALB",
+   "C. Amazon ECS on EC2 with a fixed fleet",
+   "D. A Dedicated Host running the application"
+  ],
+  "ans": [
+   0
+  ],
+  "exp": "A is correct: API Gateway with Lambda charges per request and execution time, so nothing is paid while idle and there are no servers to manage. B is wrong because reserved instances cost money continuously regardless of traffic. C is wrong because a fixed ECS fleet pays for idle capacity and needs patching and capacity management. D is wrong because a Dedicated Host is the most expensive option and adds unnecessary management.",
+  "domain": "Design Cost-Optimized Architectures"
+ },
+ {
+  "d": "4",
+  "q": "Application logs are read often in the first 30 days, rarely until one year, and must be deleted after seven years. Which S3 Lifecycle configuration minimizes cost?",
+  "opts": [
+   "A. Transition to Standard-IA after 30 days, to Glacier Flexible Retrieval after 365 days, and expire after 2,555 days",
+   "B. Keep everything in S3 Standard and delete manually",
+   "C. Transition to Glacier Deep Archive on day 1",
+   "D. Transition to One Zone-IA after 30 days and never expire"
+  ],
+  "ans": [
+   0
+  ],
+  "exp": "A is correct: objects move to cheaper classes as access declines, and the expiration action removes them at seven years automatically. B is wrong because S3 Standard is the most expensive class for rarely accessed data and manual deletion is error-prone. C is wrong because Deep Archive on day 1 would make frequently read recent logs slow and costly to retrieve. D is wrong because never expiring data keeps accumulating cost, and One Zone-IA reduces durability resilience.",
+  "domain": "Design Cost-Optimized Architectures"
+ },
+ {
+  "d": "4",
+  "q": "Development EC2 instances run 24/7 but are only used from 9 AM to 6 PM on weekdays. How can the company reduce cost the most with little effort?",
+  "opts": [
+   "A. Automatically stop the instances outside working hours with AWS Instance Scheduler or EventBridge-triggered automation",
+   "B. Purchase 3-year All Upfront Reserved Instances",
+   "C. Move them to Dedicated Hosts",
+   "D. Increase instance sizes"
+  ],
+  "ans": [
+   0
+  ],
+  "exp": "A is correct: stopping instances when unused stops compute charges for roughly two thirds of the week. B is wrong because reservations lock in cost for a full-time commitment and still pay for hours the instances are not used. C is wrong because Dedicated Hosts cost more and do not address idle time. D is wrong because larger instances increase cost.",
+  "domain": "Design Cost-Optimized Architectures"
+ },
+ {
+  "d": "4",
+  "q": "Several large EBS gp2 volumes were sized up only to obtain more IOPS, although capacity is mostly unused. What is the most cost-effective change?",
+  "opts": [
+   "A. Migrate the volumes to gp3 and provision the needed IOPS and throughput independently of size",
+   "B. Switch to io2 Block Express",
+   "C. Switch to Cold HDD (sc1)",
+   "D. Add more gp2 volumes in RAID 0"
+  ],
+  "ans": [
+   0
+  ],
+  "exp": "A is correct: gp3 costs less per GB than gp2 and lets you set IOPS and throughput separately from capacity, so oversized volumes can shrink. B is wrong because io2 Block Express costs more and is intended for extreme performance needs. C is wrong because sc1 provides low IOPS and would break the performance requirement. D is wrong because RAID 0 across more volumes adds cost and complexity.",
+  "domain": "Design Cost-Optimized Architectures"
+ },
+ {
+  "d": "4",
+  "q": "A database workload has highly variable and unpredictable load, and the team wants to avoid paying for peak capacity all day. Which option fits best?",
+  "opts": [
+   "A. Amazon Aurora Serverless v2",
+   "B. A large provisioned RDS instance sized for peak",
+   "C. RDS Reserved Instance for the peak size",
+   "D. A self-managed database on a Dedicated Host"
+  ],
+  "ans": [
+   0
+  ],
+  "exp": "A is correct: Serverless v2 scales capacity up and down in fine increments with demand, so you pay close to what is used. B is wrong because provisioning for peak means paying for unused capacity most of the time. C is wrong because a reservation locks in the cost of peak capacity even when it is not needed. D is wrong because self-managing on a Dedicated Host is costly and adds operational overhead.",
+  "domain": "Design Cost-Optimized Architectures"
+ }
+];
 const DOMAIN_COLORS={"1":"#E74C3C","2":"#2E86C1","3":"#FF9900","4":"#27AE60"};
 const DOMAIN_NAMES={"1": "Design Secure Architectures", "2": "Design Resilient Architectures", "3": "Design High-Performing Architectures", "4": "Design Cost-Optimized Architectures"};
 let sessionQ = [];
@@ -765,10 +1225,10 @@ let selectedTime = 0;
 let timerInterval = null;
 let timeLeft = 0;
 
-const TEST_NAMES = {1: 'SAA-C03 Practice Test 1'};
-const ALL_TEST_IDS = [1];
+const TEST_NAMES = {1: 'SAA-C03 Practice Test 1', 2: 'SAA-C03 Practice Test 2'};
+const ALL_TEST_IDS = [1, 2];
 
-function getPoolForTest(t) { return SAA_Q; }
+function getPoolForTest(t) { return t === 2 ? SAA_Q2 : SAA_Q; }
 function getCombinedPool() {
   let combined = [];
   selectedTests.slice().sort().forEach(t => { combined = combined.concat(getPoolForTest(t)); });
