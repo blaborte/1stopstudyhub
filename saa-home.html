@@ -99,6 +99,29 @@
     .pill.amber { background: rgba(243,156,18,0.12); border-color: rgba(243,156,18,0.3);  color: #F9C74F; }
     .pill-dot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
 
+
+    /* ── PROGRESS DASHBOARD ── */
+    .dash-section { max-width: 820px; margin: 0 auto; width: 100%; padding: 2rem 2rem 0; }
+    .dash-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .dash-card { background: var(--white); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; }
+    .dash-card.wide { grid-column: 1 / -1; }
+    .dash-title { font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+    .dash-big { font-size: 30px; font-weight: 700; color: var(--text); letter-spacing: -0.5px; line-height: 1.1; }
+    .dash-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .dash-date { margin-top: 10px; font: inherit; font-size: 13px; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--border); background: transparent; color: var(--text); }
+    .dash-stats { display: flex; gap: 22px; flex-wrap: wrap; }
+    .dash-stat .v { font-size: 22px; font-weight: 700; color: var(--text); }
+    .dash-stat .l { font-size: 11px; color: var(--muted); }
+    .dom-row { display: grid; grid-template-columns: 1fr 120px 44px; gap: 10px; align-items: center; font-size: 12px; margin-bottom: 9px; color: var(--text); }
+    .dom-name small { color: var(--muted); }
+    .dom-bar { height: 8px; border-radius: 6px; background: var(--border); overflow: hidden; }
+    .dom-fill { height: 100%; border-radius: 6px; background: #FF9900; width: 0; transition: width .5s; }
+    .dom-fill.good { background: #27AE60; } .dom-fill.low { background: #E74C3C; }
+    .dom-pct { text-align: right; font-weight: 600; }
+    .dash-focus { margin-top: 12px; font-size: 12px; color: var(--muted); }
+    .dash-reset { background: none; border: none; color: var(--muted); font: inherit; font-size: 11px; cursor: pointer; text-decoration: underline; margin-top: 12px; padding: 0; }
+    @media (max-width: 600px) { .dash-grid { grid-template-columns: 1fr; } .dom-row { grid-template-columns: 1fr 80px 40px; } }
+
     /* ── CARDS SECTION ── */
     .cards-section {
       flex: 1; padding: 2.5rem 2rem 3rem;
@@ -387,6 +410,29 @@
   </div>
 </div>
 
+<!-- PROGRESS DASHBOARD -->
+<div class="dash-section">
+  <div class="section-label">Your Progress</div>
+  <div class="dash-grid">
+    <div class="dash-card">
+      <div class="dash-title">Exam countdown</div>
+      <div class="dash-big" id="cd-big">—</div>
+      <div class="dash-sub" id="cd-sub">Set your exam date</div>
+      <input type="date" class="dash-date" id="exam-date" aria-label="Exam date">
+    </div>
+    <div class="dash-card">
+      <div class="dash-title">Practice results</div>
+      <div id="stats-body"></div>
+    </div>
+    <div class="dash-card wide">
+      <div class="dash-title">Accuracy by domain <span style="text-transform:none;letter-spacing:0">(exam weight in brackets)</span></div>
+      <div id="dom-body"></div>
+      <div class="dash-focus" id="dash-focus"></div>
+      <button class="dash-reset" id="dash-reset" type="button">Reset progress</button>
+    </div>
+  </div>
+</div>
+
 <!-- TOOL CARDS -->
 <div class="cards-section">
   <div class="section-label">Study Tools</div>
@@ -400,10 +446,58 @@
       <div class="card-body">
         <div class="card-icon">📝</div>
         <div class="tool-name">Practice Exam</div>
-        <div class="tool-desc">20 original scenario-based questions across all 4 SAA-C03 domains with per-option explanations, timer, and scoring.</div>
-        <div class="tool-meta"><span class="meta-tag">20 Questions</span><span class="meta-tag">4 Domains</span><span class="meta-tag">Scored</span></div>
+        <div class="tool-desc">50 original scenario-based questions (two practice tests) across all 4 SAA-C03 domains with per-option explanations, timer, and scoring.</div>
+        <div class="tool-meta"><span class="meta-tag">50 Questions</span><span class="meta-tag">4 Domains</span><span class="meta-tag">Scored</span></div>
       </div>
       <div class="card-cta"><span>Start Exam</span><div class="cta-arrow">→</div></div>
+    </a>
+
+    <a class="tool-card" href="saa-flashcards.html"
+       style="--stripe:#27AE60;--stripe-bg:rgba(39,174,96,0.06);--stripe-border:rgba(39,174,96,0.22);--stripe-text:#1E8449">
+      <div class="card-stripe"></div>
+      <div class="card-body">
+        <div class="card-icon">🃏</div>
+        <div class="tool-name">Flashcards</div>
+        <div class="tool-desc">30 flip cards comparing services and exam rules of thumb. Filter by domain and drill what you miss.</div>
+        <div class="tool-meta"><span class="meta-tag">30 Cards</span><span class="meta-tag">Shuffle</span><span class="meta-tag">Saved</span></div>
+      </div>
+      <div class="card-cta"><span>Open Flashcards</span><div class="cta-arrow">→</div></div>
+    </a>
+
+    <a class="tool-card" href="saa-objectives.html"
+       style="--stripe:#2E86C1;--stripe-bg:rgba(46,134,193,0.06);--stripe-border:rgba(46,134,193,0.22);--stripe-text:#1F6A9E">
+      <div class="card-stripe"></div>
+      <div class="card-body">
+        <div class="card-icon">✅</div>
+        <div class="tool-name">Exam Objectives</div>
+        <div class="tool-desc">Every SAA-C03 domain and task statement as a checklist with progress per domain.</div>
+        <div class="tool-meta"><span class="meta-tag">42 Topics</span><span class="meta-tag">4 Domains</span><span class="meta-tag">Saved</span></div>
+      </div>
+      <div class="card-cta"><span>Open Checklist</span><div class="cta-arrow">→</div></div>
+    </a>
+
+    <a class="tool-card" href="saa-decision-trees.html"
+       style="--stripe:#8E44AD;--stripe-bg:rgba(142,68,173,0.06);--stripe-border:rgba(142,68,173,0.22);--stripe-text:#6C3483">
+      <div class="card-stripe"></div>
+      <div class="card-body">
+        <div class="card-icon">🌳</div>
+        <div class="tool-name">Decision Trees</div>
+        <div class="tool-desc">Answer scenario questions step by step to see which AWS service fits and what exam wording points to it.</div>
+        <div class="tool-meta"><span class="meta-tag">6 Trees</span><span class="meta-tag">Exam Clues</span><span class="meta-tag">Interactive</span></div>
+      </div>
+      <div class="card-cta"><span>Open Trees</span><div class="cta-arrow">→</div></div>
+    </a>
+
+    <a class="tool-card" href="saa-architecture-builder.html"
+       style="--stripe:#E67E22;--stripe-bg:rgba(230,126,34,0.06);--stripe-border:rgba(230,126,34,0.22);--stripe-text:#B9600F">
+      <div class="card-stripe"></div>
+      <div class="card-body">
+        <div class="card-icon">🏗️</div>
+        <div class="tool-name">Architecture Builder</div>
+        <div class="tool-desc">Drag and drop AWS services, connect them, and check your design against exam-style scenarios.</div>
+        <div class="tool-meta"><span class="meta-tag">38 Services</span><span class="meta-tag">5 Challenges</span><span class="meta-tag">Drag & Drop</span></div>
+      </div>
+      <div class="card-cta"><span>Open Builder</span><div class="cta-arrow">→</div></div>
     </a>
 
   </div>
@@ -414,5 +508,54 @@
   <p>Built by <a href="https://blaborte.github.io" target="_blank">Baltazar Laborte</a> · BL Cert Hub · AWS Certified Solutions Architect – Associate SAA-C03</p>
 </footer>
 
+<script>
+(function () {
+  var RK = 'saa_c03_results', DK = 'saa_c03_exam_date';
+  var DOMS = [['Design Secure Architectures', 30], ['Design Resilient Architectures', 26], ['Design High-Performing Architectures', 24], ['Design Cost-Optimized Architectures', 20]];
+  function load() { try { return JSON.parse(localStorage.getItem(RK)) || []; } catch (e) { return []; } }
+  function getDate() { try { return localStorage.getItem(DK) || ''; } catch (e) { return ''; } }
+  function countdown() {
+    var v = getDate(), big = document.getElementById('cd-big'), sub = document.getElementById('cd-sub');
+    document.getElementById('exam-date').value = v;
+    if (!v) { big.textContent = '—'; sub.textContent = 'Set your exam date'; return; }
+    var t = new Date(v + 'T00:00:00'), n = new Date(); n.setHours(0, 0, 0, 0);
+    var d = Math.round((t - n) / 864e5);
+    if (d > 0) { big.textContent = d + (d === 1 ? ' day' : ' days'); sub.textContent = 'until ' + t.toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' }); }
+    else if (d === 0) { big.textContent = 'Today'; sub.textContent = 'Good luck!'; }
+    else { big.textContent = 'Passed'; sub.textContent = 'Update the date if you rescheduled'; }
+  }
+  function render() {
+    var r = load(), sb = document.getElementById('stats-body'), db = document.getElementById('dom-body'), fc = document.getElementById('dash-focus');
+    if (!r.length) {
+      sb.innerHTML = '<div class="dash-sub">No attempts yet. Finish a practice exam and your results will show up here.</div>';
+      db.innerHTML = '<div class="dash-sub">Domain accuracy appears after your first attempt.</div>'; fc.textContent = ''; return;
+    }
+    var best = Math.max.apply(null, r.map(function (x) { return x.pct; })), last = r[r.length - 1].pct;
+    var rec = r.slice(-5), avg = Math.round(rec.reduce(function (a, x) { return a + x.pct; }, 0) / rec.length);
+    sb.innerHTML = '<div class="dash-stats">' +
+      '<div class="dash-stat"><div class="v">' + r.length + '</div><div class="l">Attempts</div></div>' +
+      '<div class="dash-stat"><div class="v">' + last + '%</div><div class="l">Last score</div></div>' +
+      '<div class="dash-stat"><div class="v">' + best + '%</div><div class="l">Best score</div></div>' +
+      '<div class="dash-stat"><div class="v">' + avg + '%</div><div class="l">Avg (last ' + rec.length + ')</div></div></div>' +
+      '<div class="dash-sub">' + (avg >= 72 ? 'Recent average is above the 72% pass line.' : 'Recent average is below the 72% pass line.') + '</div>';
+    var agg = {}, html = '', worst = null;
+    r.forEach(function (x) { Object.keys(x.dom || {}).forEach(function (k) { agg[k] = agg[k] || [0, 0]; agg[k][0] += x.dom[k][0]; agg[k][1] += x.dom[k][1]; }); });
+    DOMS.forEach(function (d) {
+      var a = agg[d[0]], p = a && a[1] ? Math.round(a[0] / a[1] * 100) : null;
+      if (p !== null && (worst === null || p < worst.p)) worst = { n: d[0], p: p };
+      html += '<div class="dom-row"><div class="dom-name">' + d[0].replace('Design ', '') + ' <small>(' + d[1] + '%)</small></div>' +
+        '<div class="dom-bar"><div class="dom-fill ' + (p === null ? '' : p >= 72 ? 'good' : p < 50 ? 'low' : '') + '" style="width:' + (p || 0) + '%"></div></div>' +
+        '<div class="dom-pct">' + (p === null ? '–' : p + '%') + '</div></div>';
+    });
+    db.innerHTML = html;
+    fc.textContent = worst ? 'Focus next: ' + worst.n.replace('Design ', '') + ' (' + worst.p + '% accuracy).' : '';
+  }
+  document.getElementById('exam-date').addEventListener('change', function (e) { try { localStorage.setItem(DK, e.target.value); } catch (x) {} countdown(); });
+  document.getElementById('dash-reset').addEventListener('click', function () {
+    if (confirm('Clear all saved SAA practice results on this device?')) { try { localStorage.removeItem(RK); } catch (x) {} render(); }
+  });
+  countdown(); render();
+})();
+</script>
 </body>
 </html>

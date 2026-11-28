@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Decision Trees — AWS SAA-C03 | BL Cert Hub</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --navy:   #0B1D3A;
+      --blue:   #1A5276;
+      --accent: #2E86C1;
+      --sky:    #5DADE2;
+      --light:  #EAF4FB;
+      --mid:    #D6EAF8;
+      --white:  #ffffff;
+      --text:   #0B1D3A;
+      --muted:  #5D7A8C;
+      --border: rgba(30,80,130,0.13);
+      --shadow: 0 2px 12px rgba(11,29,58,0.08);
+    }
+
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--light);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── NAV ── */
+    nav {
+      background: var(--navy); padding: 0 2rem;
+      display: flex; align-items: center; justify-content: space-between;
+      height: 56px; position: sticky; top: 0; z-index: 100;
+      border-bottom: 1px solid rgba(93,173,226,0.15);
+    }
+    .nav-brand { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+    .bl-circle {
+      width: 32px; height: 32px; border-radius: 50%;
+      background: linear-gradient(135deg, #2E86C1, #5DADE2);
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Space Mono', monospace; font-size: 10px; font-weight: 700; color: #fff; flex-shrink: 0;
+    }
+    .nav-brand span { font-size: 13px; font-weight: 500; color: rgba(255,255,255,0.85); letter-spacing: 0.02em; }
+    .nav-links { display: flex; gap: 6px; }
+    .nav-links a {
+      font-size: 12px; font-weight: 500; color: rgba(255,255,255,0.6);
+      text-decoration: none; padding: 6px 12px; border-radius: 6px; transition: all 0.18s;
+    }
+    .nav-links a:hover { color: #fff; background: rgba(255,255,255,0.08); }
+    .nav-links a.active { color: var(--sky); background: rgba(93,173,226,0.12); }
+
+    /* ── HERO ── */
+    .hero {
+      background: linear-gradient(135deg, #0B1D3A 0%, #1A5276 55%, #2E86C1 100%);
+      padding: 4rem 2rem 3.5rem; position: relative; overflow: hidden;
+    }
+    .hero-grid-pattern {
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(rgba(93,173,226,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(93,173,226,0.04) 1px, transparent 1px);
+      background-size: 32px 32px; pointer-events: none;
+    }
+    .hero-bg-ring { position: absolute; border-radius: 50%; border: 40px solid rgba(93,173,226,0.08); pointer-events: none; }
+    .hero-bg-ring.r1 { width: 340px; height: 340px; top: -80px; right: -60px; }
+    .hero-bg-ring.r2 { width: 200px; height: 200px; bottom: -70px; left: 40%; border-width: 28px; }
+    .hero-inner { position: relative; max-width: 820px; margin: 0 auto; }
+    .exam-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 20px; padding: 5px 14px 5px 5px; margin-bottom: 1.5rem;
+    }
+    .exam-badge .bl-circle { width: 26px; height: 26px; font-size: 9px; }
+    .exam-badge span { font-size: 12px; color: rgba(255,255,255,0.8); font-weight: 500; }
+    .hero h1 {
+      font-family: 'Space Mono', monospace;
+      font-size: clamp(28px, 4vw, 46px); font-weight: 700;
+      color: #fff; line-height: 1.15; margin-bottom: 0.75rem;
+    }
+    .hero h1 .accent { color: var(--sky); }
+    .hero-sub {
+      font-size: 15px; color: rgba(255,255,255,0.6);
+      font-weight: 300; line-height: 1.7; max-width: 460px;
+      margin-bottom: 1.5rem;
+    }
+    .hero-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 12px; border-radius: 6px; font-size: 11px; font-weight: 500; border: 1px solid;
+    }
+    .pill.blue  { background: rgba(93,173,226,0.15); border-color: rgba(93,173,226,0.35); color: var(--sky); }
+    .pill.green { background: rgba(39,174,96,0.12);  border-color: rgba(39,174,96,0.3);   color: #58D68D; }
+    .pill.amber { background: rgba(243,156,18,0.12); border-color: rgba(243,156,18,0.3);  color: #F9C74F; }
+    .pill-dot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+
+
+    /* ── PROGRESS DASHBOARD ── */
+    .dash-section { max-width: 820px; margin: 0 auto; width: 100%; padding: 2rem 2rem 0; }
+    .dash-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .dash-card { background: var(--white); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; }
+    .dash-card.wide { grid-column: 1 / -1; }
+    .dash-title { font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+    .dash-big { font-size: 30px; font-weight: 700; color: var(--text); letter-spacing: -0.5px; line-height: 1.1; }
+    .dash-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .dash-date { margin-top: 10px; font: inherit; font-size: 13px; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--border); background: transparent; color: var(--text); }
+    .dash-stats { display: flex; gap: 22px; flex-wrap: wrap; }
+    .dash-stat .v { font-size: 22px; font-weight: 700; color: var(--text); }
+    .dash-stat .l { font-size: 11px; color: var(--muted); }
+    .dom-row { display: grid; grid-template-columns: 1fr 120px 44px; gap: 10px; align-items: center; font-size: 12px; margin-bottom: 9px; color: var(--text); }
+    .dom-name small { color: var(--muted); }
+    .dom-bar { height: 8px; border-radius: 6px; background: var(--border); overflow: hidden; }
+    .dom-fill { height: 100%; border-radius: 6px; background: #FF9900; width: 0; transition: width .5s; }
+    .dom-fill.good { background: #27AE60; } .dom-fill.low { background: #E74C3C; }
+    .dom-pct { text-align: right; font-weight: 600; }
+    .dash-focus { margin-top: 12px; font-size: 12px; color: var(--muted); }
+    .dash-reset { background: none; border: none; color: var(--muted); font: inherit; font-size: 11px; cursor: pointer; text-decoration: underline; margin-top: 12px; padding: 0; }
+    @media (max-width: 600px) { .dash-grid { grid-template-columns: 1fr; } .dom-row { grid-template-columns: 1fr 80px 40px; } }
+
+    /* ── CARDS SECTION ── */
+    .cards-section {
+      flex: 1; padding: 2.5rem 2rem 3rem;
+      max-width: 820px; margin: 0 auto; width: 100%;
+    }
+
+    .section-label {
+      font-size: 11px; font-weight: 600;
+      letter-spacing: 0.08em; text-transform: uppercase;
+      color: var(--accent); display: flex; align-items: center; gap: 10px;
+      margin-bottom: 1.25rem;
+    }
+    .section-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+    .tool-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    /* ── TOOL CARD ── */
+    .tool-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 14px; overflow: hidden;
+      text-decoration: none; color: inherit;
+      display: flex; flex-direction: column;
+      transition: all 0.22s cubic-bezier(.4,0,.2,1);
+      opacity: 0; transform: translateY(16px);
+      animation: fadeUp 0.45s forwards;
+    }
+
+    .tool-card:nth-child(1) { animation-delay: 0.05s; }
+    .tool-card:nth-child(2) { animation-delay: 0.11s; }
+    .tool-card:nth-child(3) { animation-delay: 0.17s; }
+    .tool-card:nth-child(4) { animation-delay: 0.23s; }
+    .tool-card:nth-child(5) { animation-delay: 0.29s; }
+    .tool-card:nth-child(6) { animation-delay: 0.35s; }
+    .tool-card:nth-child(7) { animation-delay: 0.41s; }
+    @keyframes fadeUp { to { opacity: 1; transform: translateY(0); } }
+
+    .tool-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 32px rgba(11,29,58,0.12);
+      border-color: var(--sky);
+    }
+
+    .card-stripe { height: 4px; background: var(--stripe); }
+
+    .card-body {
+      padding: 20px 20px 16px; flex: 1;
+      display: flex; flex-direction: column; gap: 12px;
+    }
+
+    .card-icon {
+      width: 40px; height: 40px; border-radius: 10px;
+      background: var(--stripe-bg); border: 1px solid var(--stripe-border);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px;
+    }
+
+    .tool-name {
+      font-family: 'Space Mono', monospace;
+      font-size: 14px; font-weight: 700;
+      color: var(--navy); letter-spacing: -0.3px;
+    }
+
+    .tool-desc {
+      font-size: 12px; color: var(--muted);
+      line-height: 1.65; flex: 1;
+    }
+
+    .tool-meta {
+      display: flex; gap: 6px; flex-wrap: wrap;
+      padding-top: 12px; border-top: 1px solid var(--border);
+    }
+    .meta-tag {
+      font-size: 10px; font-weight: 500;
+      padding: 3px 8px; border-radius: 5px;
+      background: var(--mid); color: var(--blue);
+      border: 1px solid var(--border);
+    }
+
+    .card-cta {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 11px 20px;
+      background: var(--stripe-bg); border-top: 1px solid var(--stripe-border);
+      font-size: 12px; font-weight: 500;
+      color: var(--stripe-text); letter-spacing: 0.03em;
+      transition: background 0.2s;
+    }
+    .tool-card:hover .card-cta { background: var(--stripe); color: #fff; }
+    .cta-arrow {
+      width: 22px; height: 22px; border-radius: 50%;
+      border: 1px solid currentColor;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px; transition: all 0.2s;
+    }
+    .tool-card:hover .cta-arrow { background: rgba(255,255,255,0.2); border-color: rgba(255,255,255,0.4); }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--navy); padding: 1.25rem 2rem;
+      text-align: center; border-top: 1px solid rgba(93,173,226,0.12);
+    }
+    footer p { font-size: 12px; color: rgba(255,255,255,0.3); }
+    footer a { color: var(--sky); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 680px) {
+      .tool-grid { grid-template-columns: 1fr; }
+      .hero { padding: 2.5rem 1.25rem 2.5rem; }
+      .cards-section { padding: 1.75rem 1.25rem 2rem; }
+      nav { padding: 0 1.25rem; }
+    }
+    @media (min-width: 681px) and (max-width: 900px) {
+      .tool-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    /* ── DARK MODE ── */
+    html.dark {
+      --light:  #131b27;
+      --mid:    #1a2535;
+      --white:  #1e2a3a;
+      --text:   #d4e6f7;
+      --muted:  #7aa3c0;
+      --border: rgba(93,173,226,0.14);
+      --shadow: 0 2px 12px rgba(0,0,0,0.35);
+    }
+    html.dark body { background: var(--light); color: var(--text); }
+    html.dark nav  { background: #0a1220; border-color: rgba(93,173,226,0.12); }
+    html.dark footer { background: #0a1220; }
+    html.dark .exam-card,
+    html.dark .tool-card,
+    html.dark .question-card,
+    html.dark .widget,
+    html.dark .session-bar,
+    html.dark .setup-section,
+    html.dark .domain-weights,
+    html.dark .mode-bar,
+    html.dark .controls-bar,
+    html.dark .fc-area + .grade-note,
+    html.dark .acronym-card,
+    html.dark .card-mini,
+    html.dark .score-card,
+    html.dark .stat-pill,
+    html.dark .sum-card,
+    html.dark .fc-nav-btn,
+    html.dark .domain-header,
+    html.dark .obj-header { background: var(--white); border-color: var(--border); }
+    html.dark .domain-body { background: var(--white); border-color: var(--border); }
+    html.dark .score-card,
+    html.dark .sum-card { background: #0e1929; }
+    html.dark .question-box,
+    html.dark .opt-btn,
+    html.dark .option,
+    html.dark .sbi-item,
+    html.dark .rs-item,
+    html.dark .setup-section { background: var(--mid); }
+    html.dark .option { border-color: var(--border); color: var(--text); }
+    html.dark .option:hover:not(.disabled) { background: rgba(93,173,226,0.08); }
+    html.dark .fc-scene .fc-front { background: #0d1929; }
+    html.dark .fc-scene .fc-back  { background: #122040; }
+    html.dark .progress-track,
+    html.dark .prog-track,
+    html.dark .mini-bar,
+    html.dark .dw-bar-track { background: var(--mid); }
+    html.dark .cert-name,
+    html.dark .tool-name,
+    html.dark .cs-val,
+    html.dark .stat-val,
+    html.dark .sbi-val,
+    html.dark .rs-val,
+    html.dark .obj-title,
+    html.dark .domain-title { color: var(--text); }
+    html.dark .cert-vendor,
+    html.dark .cert-desc,
+    html.dark .tool-desc,
+    html.dark .cs-lbl,
+    html.dark .stat-lbl,
+    html.dark .score-lbl,
+    html.dark .sum-lbl,
+    html.dark .ac-def,
+    html.dark .card-mini-term,
+    html.dark .card-mini-status { color: var(--muted); }
+    html.dark .section-label::after,
+    html.dark .card-stats { border-color: var(--border); }
+    html.dark .port-table td { background: var(--white); border-color: var(--border); color: var(--text); }
+    html.dark .port-table th { background: #0a1220; }
+    html.dark .alpha-heading { background: var(--mid); color: var(--text); }
+    html.dark .search-input { background: var(--mid); border-color: var(--border); color: var(--text); }
+    html.dark .search-input:focus { background: var(--white); }
+    html.dark .alpha-btn,
+    html.dark .filter-btn,
+    html.dark .mode-tab,
+    html.dark .grade-btn,
+    html.dark .btn-outline { background: var(--mid); border-color: var(--border); color: var(--muted); }
+    html.dark .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+    html.dark .q-controls { background: rgba(0,0,0,0.15); border-color: var(--border); }
+    html.dark .feedback.correct-fb { background: rgba(39,174,96,0.12); }
+    html.dark .feedback.wrong-fb   { background: rgba(231,76,60,0.12); }
+    html.dark #results-screen { background: var(--white); }
+    html.dark .result-label { color: var(--muted); }
+    html.dark .acronym-card.is-mastered { background: rgba(46,125,50,0.1); }
+    html.dark .card-mini.is-mastered { background: rgba(46,125,50,0.1); }
+    html.dark .card-mini.is-reviewing { background: rgba(184,134,11,0.1); }
+    html.dark .stat-pill { background: var(--white); border-color: var(--border); color: var(--muted); }
+    html.dark .fc-dot { background: rgba(93,173,226,0.2); }
+    html.dark .session-bar-inner { border-color: var(--border); }
+    html.dark .q-header { background: #0a1220; }
+    html.dark .q-meta-row .q-num { color: var(--muted); }
+
+    /* Dark-mode toggle button */
+    .theme-btn {
+      width: 34px; height: 34px; border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.18);
+      background: rgba(255,255,255,0.08);
+      color: rgba(255,255,255,0.75);
+      cursor: pointer; font-size: 15px;
+      display: flex; align-items: center; justify-content: center;
+      transition: all .18s; flex-shrink: 0;
+    }
+    .theme-btn:hover { background: rgba(255,255,255,0.15); color: #fff; }
+
+  </style>
+
+<style>
+ .page-wrap{max-width:820px;margin:0 auto;width:100%;padding:2rem 2rem 3rem;flex:1}
+ .chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:1rem}
+ .chip{border:1px solid var(--border);background:var(--white);color:var(--text);border-radius:999px;padding:6px 12px;font:inherit;font-size:12px;cursor:pointer}
+ .chip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+ html.dark .chip.on{background:#2E86C1;border-color:#2E86C1}
+ .bar{height:8px;border-radius:6px;background:var(--border);overflow:hidden;margin:6px 0 4px}
+ .bar>i{display:block;height:100%;background:#27AE60;width:0;transition:width .4s}
+ .meta{font-size:12px;color:var(--muted)}
+ .btnrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:1rem}
+ .btn{border:1px solid var(--border);background:var(--white);color:var(--text);border-radius:10px;padding:9px 16px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+ .btn.go{background:#27AE60;border-color:#27AE60;color:#fff}.btn.no{background:#E74C3C;border-color:#E74C3C;color:#fff}
+ .btn:disabled{opacity:.45;cursor:default}
+ .fc{perspective:1200px;margin:1rem 0;cursor:pointer}
+ .fc-in{position:relative;min-height:240px;transition:transform .45s;transform-style:preserve-3d}
+ .fc.flip .fc-in{transform:rotateY(180deg)}
+ .fc-face{position:absolute;inset:0;backface-visibility:hidden;background:var(--white);border:1px solid var(--border);border-radius:16px;padding:24px;display:flex;flex-direction:column;justify-content:center;gap:10px}
+ .fc-back{transform:rotateY(180deg);border-color:#FF9900}
+ .fc-tag{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+ .fc-txt{font-size:19px;line-height:1.45;color:var(--text)}
+ .fc-back .fc-txt{font-size:16px}
+ .fc-known{position:absolute;top:14px;right:16px;font-size:12px;color:#27AE60;font-weight:600}
+ .dom{background:var(--white);border:1px solid var(--border);border-radius:14px;padding:16px 18px;margin-bottom:14px}
+ .dom h3{font-size:15px;color:var(--text);display:flex;justify-content:space-between;gap:10px}
+ .dom h3 span{font-size:12px;color:var(--muted);font-weight:500;white-space:nowrap}
+ .ts{margin-top:12px;padding-top:10px;border-top:1px solid var(--border)}
+ .ts-name{font-size:13px;font-weight:600;color:var(--text);margin-bottom:6px}
+ .ck{display:flex;gap:9px;align-items:flex-start;font-size:13px;color:var(--text);margin:5px 0;cursor:pointer}
+ .ck input{margin-top:3px;accent-color:#27AE60}
+ .ck.done span{color:var(--muted);text-decoration:line-through}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-brand" href="index.html">
+    <div class="bl-circle">BL</div>
+    <span>BL Cert Hub</span>
+  </a>
+  <div class="nav-links">
+    <a href="index.html">Home</a>
+    <a href="saa-home.html">AWS SAA</a>
+    <a href="#" class="active">Decision Trees</a>
+    <a href="https://blaborte.github.io/myportfolio/" target="_blank">Portfolio</a>
+    <button class="theme-btn" id="theme-btn" onclick="__toggleTheme()" title="Toggle dark mode">☾</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-grid-pattern"></div>
+  <div class="hero-bg-ring r1"></div>
+  <div class="hero-bg-ring r2"></div>
+  <div class="hero-inner">
+    <div class="exam-badge">
+      <div class="bl-circle">BL</div>
+      <span>Baltazar Laborte · AWS Certified Solutions Architect – Associate SAA-C03</span>
+    </div>
+    <h1>Service <span class="accent">Decision Trees</span></h1>
+    <p class="hero-sub">Answer scenario questions step by step and see which AWS service fits, and why.</p>
+    <div class="hero-pills"><span class="pill blue"><span class="pill-dot"></span>6 Trees</span><span class="pill green"><span class="pill-dot"></span>Exam Clues</span><span class="pill amber"><span class="pill-dot"></span>Interactive</span></div>
+  </div>
+</div>
+
+
+<div class="page-wrap">
+<div class="chips" id="tchips"></div>
+<div class="dom" id="tcard"></div>
+<div class="btnrow"><button class="btn" id="tback" onclick="back()">← Back</button><button class="btn" onclick="restart()">Restart</button></div>
+<div class="meta" style="margin-top:10px">Follow the questions the way an exam scenario describes the requirement. The exam clue shows the wording that points to each answer.</div>
+<style>.tq{font-size:18px;font-weight:600;color:var(--text);margin:8px 0 14px;line-height:1.4}.topt{display:block;width:100%;text-align:left;margin:8px 0}.crumb{font-size:12px;color:var(--muted);margin-bottom:4px}.res-a{font-size:22px;font-weight:700;color:#1E8449;margin:6px 0 8px}html.dark .res-a{color:#58D68D}.res-x{margin-top:12px;padding:10px 12px;border-radius:10px;background:rgba(255,153,0,.1);border:1px solid rgba(255,153,0,.3);font-size:13px;color:var(--text)}</style>
+</div>
+
+
+<script>
+var TR={"storage": {"name": "Storage", "icon": "💾", "start": "s0", "nodes": {"s0": {"q": "What kind of storage do you need?", "o": [["Objects accessed over HTTP (websites, backups, data lakes)", "s3"], ["Block storage for an EC2 instance", "ebs"], ["A shared file system many servers mount", "fs"], ["On-premises systems that need cloud-backed storage", "hy"]]}, "s3": {"q": "How often is the data accessed?", "o": [["Frequently", "L_s3"], ["Unknown or changing access pattern", "L_it"], ["Rarely, but it must be available in milliseconds", "L_ia"], ["Archive: retrieval can take hours", "L_da"]]}, "ebs": {"q": "What matters most for the volume?", "o": [["Balanced price and performance", "L_gp3"], ["Very high, consistent IOPS for a critical database", "L_io2"], ["Large sequential throughput (logs, big data)", "L_st1"], ["Cold data at the lowest cost", "L_sc1"], ["Temporary scratch data on the fastest local disk", "L_is"]]}, "fs": {"q": "Which protocol or workload?", "o": [["Linux servers (NFS, POSIX)", "L_efs"], ["Windows servers (SMB, Active Directory)", "L_fsw"], ["HPC or ML training that needs very high throughput", "L_fsl"], ["NetApp ONTAP or multi-protocol (NFS, SMB, iSCSI)", "L_fsn"]]}, "hy": {"q": "What do the on-premises systems need?", "o": [["NFS/SMB file shares backed by S3", "L_fgw"], ["iSCSI volumes backed up to AWS", "L_vgw"], ["A virtual tape library for backup software", "L_tgw"], ["To copy data to AWS over the network", "L_ds"], ["To ship tens of terabytes with limited bandwidth", "L_sb"]]}, "L_s3": {"a": "Amazon S3 Standard", "w": "Durable object storage for frequently accessed data: websites, data lakes, media, and backups.", "x": "\"Static assets\", \"data lake\", or \"unlimited objects\" points to S3."}, "L_it": {"a": "S3 Intelligent-Tiering", "w": "Moves objects between access tiers automatically when patterns are unknown or change, with no retrieval fees.", "x": "\"Unpredictable access patterns\" and \"no operational effort\" point to Intelligent-Tiering."}, "L_ia": {"a": "S3 Standard-IA", "w": "Lower storage price for data read infrequently but needed immediately. It adds a per-GB retrieval fee and a 30-day minimum.", "x": "\"Rarely accessed but must be available immediately\" points to Standard-IA (One Zone-IA if it can live in one AZ)."}, "L_da": {"a": "S3 Glacier Deep Archive", "w": "Lowest-cost S3 storage for long-term retention, with retrieval in hours (about 12 hours standard).", "x": "\"Kept for years\", \"compliance archive\", and \"retrieval can wait\" point to Deep Archive."}, "L_gp3": {"a": "EBS gp3", "w": "General-purpose SSD with IOPS and throughput you can provision independently of size. It is cheaper per GB than gp2.", "x": "Oversized gp2 volumes bought only for IOPS should move to gp3."}, "L_io2": {"a": "EBS io2 / io2 Block Express", "w": "Highest-performance SSD with very high provisioned IOPS and sub-millisecond latency for critical databases.", "x": "gp3 tops out at 16,000 IOPS, so \"more IOPS than that\" points to io2."}, "L_st1": {"a": "EBS st1 (Throughput Optimized HDD)", "w": "Low-cost HDD for large sequential workloads such as log processing and data warehouses. It cannot be a boot volume.", "x": "\"Large sequential reads, frequently accessed\" points to st1."}, "L_sc1": {"a": "EBS sc1 (Cold HDD)", "w": "Lowest-cost HDD for infrequently accessed data. It cannot be a boot volume.", "x": "\"Infrequent access and lowest cost\" for block storage points to sc1."}, "L_is": {"a": "EC2 Instance Store", "w": "Physically attached storage with very high I/O. Data is lost when the instance stops, terminates, or the host fails.", "x": "Buffers, caches, and scratch data point to instance store. Anything durable does not."}, "L_efs": {"a": "Amazon EFS", "w": "Managed, elastic NFS file system that thousands of Linux instances can mount across AZs.", "x": "\"Shared\", \"POSIX\", \"Linux\", and \"multiple AZs\" point to EFS."}, "L_fsw": {"a": "Amazon FSx for Windows File Server", "w": "Managed SMB file shares with NTFS and Active Directory integration.", "x": "\"Windows\", \"SMB\", and \"AD\" point to FSx for Windows."}, "L_fsl": {"a": "Amazon FSx for Lustre", "w": "High-performance parallel file system for HPC, ML, and media processing that integrates with S3.", "x": "\"HPC\", \"hundreds of GB/s\", and \"S3 integration\" point to Lustre."}, "L_fsn": {"a": "Amazon FSx for NetApp ONTAP", "w": "Managed ONTAP with NFS, SMB, and iSCSI plus snapshots and cloning, for migrating existing NetApp workloads.", "x": "\"NetApp\" or \"multi-protocol\" points to FSx for ONTAP."}, "L_fgw": {"a": "AWS Storage Gateway: S3 File Gateway", "w": "On-premises NFS or SMB access to objects in S3, with a local cache for low latency.", "x": "\"On-premises NFS with S3 as the backend\" points to File Gateway."}, "L_vgw": {"a": "AWS Storage Gateway: Volume Gateway", "w": "iSCSI block volumes for on-premises apps, with backups as EBS snapshots.", "x": "\"iSCSI\" plus \"cloud backup\" points to Volume Gateway."}, "L_tgw": {"a": "AWS Storage Gateway: Tape Gateway", "w": "Virtual tape library that works with existing backup software and archives to S3 Glacier.", "x": "\"Replace physical tapes without changing backup software\" points to Tape Gateway."}, "L_ds": {"a": "AWS DataSync", "w": "Automated online transfer between on-premises or other clouds and S3, EFS, or FSx over the network.", "x": "\"Scheduled or one-time online migration\" points to DataSync."}, "L_sb": {"a": "AWS Snowball Edge", "w": "Physical devices shipped to your site to move tens to hundreds of terabytes when bandwidth is limited.", "x": "Do the math: if the transfer would take weeks or months on the link, choose Snowball."}}}, "database": {"name": "Database", "icon": "🗄️", "start": "d0", "nodes": {"d0": {"q": "What does your data look like?", "o": [["Relational, with joins and transactions", "rel"], ["Key-value or documents at massive scale", "nos"], ["Analytics over large datasets", "ana"], ["Something specialized (cache, graph, search)", "spe"]]}, "rel": {"q": "Which describes your needs?", "o": [["MySQL or PostgreSQL compatible with top performance and fast failover", "L_aur"], ["Oracle, SQL Server, MariaDB, or a standard engine with simple setup", "L_rds"], ["Highly variable, unpredictable load", "L_asv"]]}, "nos": {"q": "Which pattern?", "o": [["Serverless key-value or document store, single-digit millisecond latency", "L_ddb"], ["MongoDB-compatible documents", "L_doc"]]}, "ana": {"q": "How will it be queried?", "o": [["Structured data warehouse with SQL and BI, frequent queries", "L_rs"], ["Ad-hoc SQL directly on files in S3, occasional queries", "L_ath"], ["Spark or Hadoop style big-data processing", "L_emr"]]}, "spe": {"q": "What do you need?", "o": [["In-memory cache or sub-millisecond reads", "L_ec"], ["Highly connected data (graph queries)", "L_nep"], ["Full-text search and log analytics", "L_os"]]}, "L_aur": {"a": "Amazon Aurora", "w": "MySQL/PostgreSQL-compatible engine with six-way storage replication across 3 AZs, fast failover, up to 15 read replicas, and Global Database.", "x": "\"Highest availability\", \"5x MySQL performance\", or \"cross-Region under a second\" point to Aurora."}, "L_rds": {"a": "Amazon RDS", "w": "Managed relational databases (MySQL, PostgreSQL, MariaDB, Oracle, SQL Server) with Multi-AZ and read replicas.", "x": "\"Lift-and-shift of Oracle or SQL Server\" points to RDS."}, "L_asv": {"a": "Aurora Serverless v2", "w": "Scales capacity in fine increments with load, so you pay close to actual use.", "x": "\"Variable or unpredictable database load\" points to Serverless v2."}, "L_ddb": {"a": "Amazon DynamoDB", "w": "Serverless NoSQL with single-digit millisecond latency. Add DAX for microseconds and global tables for multi-Region.", "x": "\"Millions of requests per second\" and \"no servers to manage\" point to DynamoDB."}, "L_doc": {"a": "Amazon DocumentDB", "w": "Managed document database compatible with MongoDB workloads.", "x": "\"MongoDB compatibility\" points to DocumentDB."}, "L_rs": {"a": "Amazon Redshift", "w": "Columnar data warehouse for complex SQL analytics over structured data and BI tools.", "x": "\"Data warehouse\" or \"OLAP\" points to Redshift."}, "L_ath": {"a": "Amazon Athena", "w": "Serverless SQL directly on S3. Use partitioned Parquet to cut cost and time.", "x": "\"Query S3 without loading it\" points to Athena."}, "L_emr": {"a": "Amazon EMR", "w": "Managed Spark, Hadoop, and Hive clusters for big-data processing.", "x": "\"Spark or Hadoop\" points to EMR."}, "L_ec": {"a": "Amazon ElastiCache", "w": "Managed Redis or Memcached in-memory cache that offloads reads and holds session state.", "x": "\"Cache\", \"session store\", or \"reduce database load\" points to ElastiCache."}, "L_nep": {"a": "Amazon Neptune", "w": "Managed graph database for highly connected data such as social networks and fraud detection.", "x": "\"Relationships between entities\" points to Neptune."}, "L_os": {"a": "Amazon OpenSearch Service", "w": "Managed search and log analytics engine with dashboards.", "x": "\"Full-text search\" or \"log analytics\" points to OpenSearch."}}}, "compute": {"name": "Compute", "icon": "🖥️", "start": "c0", "nodes": {"c0": {"q": "How much of the infrastructure do you want to manage?", "o": [["Full control of the OS and instance", "ec"], ["Containers", "con"], ["Just code that reacts to events", "lam"], ["Just upload my web application", "L_eb"], ["Large batch jobs at scale", "L_bat"]]}, "ec": {"q": "What is the workload profile?", "o": [["Steady, runs 24/7 for 1 to 3 years", "L_sp"], ["Fault-tolerant and interruptible", "L_spot"], ["Short-term or unpredictable", "L_od"], ["Needs dedicated hardware for licensing or compliance", "L_dh"]]}, "con": {"q": "Which orchestrator?", "o": [["Kubernetes or portability across clouds", "L_eks"], ["AWS-native and simpler", "ecs"]]}, "ecs": {"q": "Do you want to manage servers?", "o": [["No, serverless containers", "L_fg"], ["Yes, I need GPUs, custom AMIs, or deeper cost control", "L_ecsec2"]]}, "lam": {"q": "Is the job stateless and under 15 minutes?", "o": [["Yes", "L_lam"], ["No, it runs longer", "L_fg2"]]}, "L_sp": {"a": "EC2 with Savings Plans or Reserved Instances", "w": "Commit for 1 or 3 years for large discounts. Compute Savings Plans are the most flexible.", "x": "\"Steady-state for 3 years\" points to a commitment."}, "L_spot": {"a": "EC2 Spot Instances", "w": "Spare capacity at up to about 90% off, with interruption risk.", "x": "\"Fault tolerant\", \"batch\", or \"can restart\" points to Spot."}, "L_od": {"a": "EC2 On-Demand", "w": "Pay per second with no commitment, ideal for short-term or unpredictable use.", "x": "\"Cannot predict usage\" points to On-Demand."}, "L_dh": {"a": "EC2 Dedicated Hosts", "w": "A physical server for you, supporting per-socket or per-core licensing and compliance.", "x": "\"Bring your own server-bound license\" points to Dedicated Hosts."}, "L_eks": {"a": "Amazon EKS", "w": "Managed Kubernetes control plane, with Fargate or EC2 worker nodes.", "x": "\"Kubernetes\" always points to EKS."}, "L_fg": {"a": "Amazon ECS on AWS Fargate", "w": "Run containers without managing servers or clusters. Pay for the vCPU and memory used.", "x": "\"Containers without managing servers\" points to Fargate."}, "L_ecsec2": {"a": "Amazon ECS on EC2", "w": "You manage the instances, so you can pick GPUs, custom AMIs, and Spot or reserved pricing.", "x": "\"GPU\", \"custom AMI\", or \"maximum cost control\" points to EC2 launch type."}, "L_lam": {"a": "AWS Lambda", "w": "Event-driven functions with per-request billing, automatic scaling, and no servers.", "x": "\"Event-driven\", \"no servers\", and \"pay only when running\" point to Lambda."}, "L_fg2": {"a": "Fargate or EC2 (Lambda caps at 15 minutes)", "w": "Long-running work does not fit Lambda. Use containers on Fargate, or EC2.", "x": "The 15-minute limit rules Lambda out."}, "L_eb": {"a": "AWS Elastic Beanstalk", "w": "Upload code and AWS provisions and manages the environment (EC2, load balancer, scaling).", "x": "\"Deploy a web app without managing infrastructure\" points to Beanstalk."}, "L_bat": {"a": "AWS Batch", "w": "Runs batch jobs on managed compute, including Spot, with scheduling and queues.", "x": "\"Hundreds of thousands of batch jobs\" points to AWS Batch."}}}, "messaging": {"name": "Integration", "icon": "🔀", "start": "m0", "nodes": {"m0": {"q": "What are you trying to do?", "o": [["Buffer work between components", "q"], ["Notify many subscribers at once", "L_sns"], ["Route events by rules from AWS or SaaS sources", "L_eb"], ["Ingest real-time streaming data", "st"], ["Coordinate a multi-step workflow", "L_sf"], ["Move an existing broker (JMS, AMQP, MQTT)", "L_mq"]]}, "q": {"q": "Do you need strict ordering and exactly-once processing?", "o": [["Yes", "L_fifo"], ["No, maximum throughput is fine", "L_std"]]}, "st": {"q": "Who consumes the data?", "o": [["Multiple consumers, with replay", "L_kds"], ["Just deliver to S3, Redshift, or OpenSearch", "L_fh"], ["I need Apache Kafka compatibility", "L_msk"]]}, "L_sns": {"a": "Amazon SNS", "w": "Pub/sub push to many subscribers (SQS, Lambda, email, HTTP). Pair with SQS for fan-out.", "x": "\"Fan-out\" or \"notify multiple systems\" points to SNS."}, "L_eb": {"a": "Amazon EventBridge", "w": "Event bus with content-based rules and sources from AWS services, SaaS partners, and your apps.", "x": "\"React to events from a SaaS partner or AWS service\" points to EventBridge."}, "L_sf": {"a": "AWS Step Functions", "w": "Serverless workflow orchestration with retries, branching, and state.", "x": "\"Coordinate several Lambda functions with error handling\" points to Step Functions."}, "L_mq": {"a": "Amazon MQ", "w": "Managed ActiveMQ or RabbitMQ that preserves existing protocols.", "x": "\"Migrate without code changes\" and \"JMS\" point to Amazon MQ."}, "L_fifo": {"a": "SQS FIFO queue", "w": "Exactly-once processing and strict order within each message group.", "x": "Use the customer or order ID as the message group ID."}, "L_std": {"a": "SQS Standard queue", "w": "Nearly unlimited throughput with at-least-once delivery and best-effort ordering.", "x": "\"Decouple\" and \"buffer spikes\" point to SQS. Add a dead-letter queue for failures."}, "L_kds": {"a": "Kinesis Data Streams", "w": "Real-time streaming with multiple consumers, replay within retention, and enhanced fan-out.", "x": "\"Multiple independent consumers\" or \"replay\" points to Data Streams."}, "L_fh": {"a": "Kinesis Data Firehose", "w": "Managed delivery of streaming data to S3, Redshift, OpenSearch, and HTTP endpoints, with no consumers to write.", "x": "\"Load streaming data into S3 with no code\" points to Firehose."}, "L_msk": {"a": "Amazon MSK", "w": "Managed Apache Kafka.", "x": "\"Kafka\" points to MSK."}}}, "network": {"name": "Connectivity", "icon": "🌐", "start": "n0", "nodes": {"n0": {"q": "What are you connecting?", "o": [["On-premises to AWS", "onp"], ["VPC to VPC", "vpc"], ["A VPC to an AWS service privately", "svc"], ["My service to customers in other VPCs", "L_pl"]]}, "onp": {"q": "What is the priority?", "o": [["Quick setup and lower cost, encrypted over the internet", "L_vpn"], ["Consistent low latency and high bandwidth", "L_dx"], ["Private dedicated link with encrypted backup path", "L_dxv"]]}, "vpc": {"q": "How many VPCs and how do CIDRs look?", "o": [["Two VPCs, non-overlapping CIDRs", "L_peer"], ["Many VPCs or hub-and-spoke with on-premises", "L_tgw"], ["Overlapping CIDRs, expose one service only", "L_pl"]]}, "svc": {"q": "Which service?", "o": [["S3 or DynamoDB", "L_gwe"], ["Any other AWS service", "L_ife"]]}, "L_vpn": {"a": "Site-to-Site VPN", "w": "IPsec tunnels over the internet. Fast to set up and inexpensive, but latency varies.", "x": "\"Quickly\" or \"encrypted over the internet\" points to VPN."}, "L_dx": {"a": "AWS Direct Connect", "w": "Dedicated private connection with consistent latency and bandwidth. It takes weeks to provision and is not encrypted by default.", "x": "\"Consistent network performance\" points to Direct Connect."}, "L_dxv": {"a": "Direct Connect with VPN backup", "w": "Use Direct Connect as the primary path and a VPN as an encrypted failover (or run a VPN over Direct Connect).", "x": "\"Resilient hybrid connectivity\" points to this combination."}, "L_peer": {"a": "VPC Peering", "w": "Private routing between two VPCs. No overlapping CIDRs and no transitive routing.", "x": "\"Two VPCs, simple, no extra cost for the link\" points to peering."}, "L_tgw": {"a": "AWS Transit Gateway", "w": "Central hub connecting many VPCs and on-premises networks with transitive routing.", "x": "\"Hub-and-spoke\" or \"dozens of VPCs\" points to Transit Gateway."}, "L_pl": {"a": "AWS PrivateLink", "w": "Expose one service to consumer VPCs through endpoints. Works with overlapping CIDRs and is one-directional.", "x": "\"Overlapping CIDRs\" or \"only expose this service\" points to PrivateLink."}, "L_gwe": {"a": "Gateway VPC endpoint", "w": "A route-table target for S3 and DynamoDB with no hourly or data processing charge.", "x": "\"Private S3 access at no cost\" points to a gateway endpoint."}, "L_ife": {"a": "Interface VPC endpoint (PrivateLink)", "w": "An ENI in your subnet giving private access to most AWS services. It has hourly and data charges.", "x": "\"Private access to an AWS API other than S3 or DynamoDB\" points to an interface endpoint."}}}, "edge": {"name": "Load balancing & edge", "icon": "⚖️", "start": "e0", "nodes": {"e0": {"q": "What kind of traffic or goal?", "o": [["HTTP or HTTPS web apps and APIs", "http"], ["TCP, UDP, or TLS with extreme performance or static IPs", "L_nlb"], ["Third-party virtual appliances (firewall, IDS)", "L_gwlb"], ["Global users and routing across Regions", "glob"]]}, "http": {"q": "What do you need?", "o": [["Cache content close to global users", "L_cf"], ["Path or host routing, Lambda targets, WAF integration", "L_alb"]]}, "glob": {"q": "Which layer solves it?", "o": [["Static anycast IPs, TCP/UDP acceleration, fast Regional failover", "L_ga"], ["DNS-level routing (latency, failover, geolocation)", "L_r53"]]}, "L_nlb": {"a": "Network Load Balancer", "w": "Layer 4 balancing with millions of requests per second, ultra-low latency, and a static IP per AZ.", "x": "\"Static IP\", \"TCP/UDP\", or \"extreme performance\" points to NLB."}, "L_gwlb": {"a": "Gateway Load Balancer", "w": "Deploys and scales third-party network appliances transparently using GENEVE.", "x": "\"Inspect traffic with a third-party firewall\" points to GWLB."}, "L_cf": {"a": "Amazon CloudFront", "w": "Global CDN that caches content at edge locations and integrates with WAF and Shield.", "x": "\"Reduce latency for global users\" points to CloudFront."}, "L_alb": {"a": "Application Load Balancer", "w": "Layer 7 routing by path, host, and header, with Lambda targets, WAF, and Cognito authentication.", "x": "\"Path-based routing\" or \"microservices\" points to ALB."}, "L_ga": {"a": "AWS Global Accelerator", "w": "Two static anycast IPs, TCP/UDP, traffic over the AWS backbone, and fast failover between Regional endpoints.", "x": "\"Non-HTTP\", \"static IPs\", or \"fast failover\" points to Global Accelerator."}, "L_r53": {"a": "Amazon Route 53", "w": "DNS with latency, failover (health checks), weighted, and geolocation routing policies.", "x": "\"Route users to the nearest Region\" points to Route 53 latency routing."}}}}, cur=null, path=[], node=null;
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+function chips(){document.getElementById('tchips').innerHTML=Object.keys(TR).map(function(k){return '<button class="chip '+(k===cur?'on':'')+'" onclick="pick(\''+k+'\')">'+TR[k].icon+' '+TR[k].name+'</button>'}).join('')}
+function pick(k){cur=k;path=[];node=TR[k].start;chips();render()}
+function restart(){path=[];node=TR[cur].start;render()}
+function back(){if(!path.length)return;node=path.pop().id;render()}
+function choose(i){var nd=TR[cur].nodes[node];path.push({id:node,q:nd.q,l:nd.o[i][0]});node=nd.o[i][1];render()}
+function render(){var t=TR[cur],nd=t.nodes[node],h='';
+ path.forEach(function(p){h+='<div class="crumb">'+esc(p.q)+' → <b>'+esc(p.l)+'</b></div>'});
+ if(nd.a){h+='<div class="dash-title" style="margin-top:12px">Recommended</div><div class="res-a">'+esc(nd.a)+'</div><div style="font-size:14px;line-height:1.5;color:var(--text)">'+esc(nd.w)+'</div><div class="res-x"><b>Exam clue:</b> '+esc(nd.x)+'</div>'}
+ else{h+='<div class="tq">'+esc(nd.q)+'</div>';nd.o.forEach(function(o,i){h+='<button class="btn topt" onclick="choose('+i+')">'+esc(o[0])+'</button>'})}
+ document.getElementById('tcard').innerHTML=h;document.getElementById('tback').disabled=!path.length}
+pick('storage');
+</script>
+</body>
+</html>
