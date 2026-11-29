@@ -528,7 +528,7 @@
     var r = load(), sb = document.getElementById('stats-body'), db = document.getElementById('dom-body'), fc = document.getElementById('dash-focus');
     if (!r.length) {
       sb.innerHTML = '<div class="dash-sub">No attempts yet. Finish a practice exam and your results will show up here.</div>';
-      db.innerHTML = '<div class="dash-sub">Domain accuracy appears after your first attempt.</div>'; fc.textContent = ''; return;
+      db.innerHTML = '<div class="dash-sub">Domain accuracy appears after you answer your first practice question.</div>'; fc.textContent = ''; return;
     }
     var best = Math.max.apply(null, r.map(function (x) { return x.pct; })), last = r[r.length - 1].pct;
     var rec = r.slice(-5), avg = Math.round(rec.reduce(function (a, x) { return a + x.pct; }, 0) / rec.length);
@@ -554,7 +554,19 @@
   document.getElementById('dash-reset').addEventListener('click', function () {
     if (confirm('Clear all saved SAA practice results on this device?')) { try { localStorage.removeItem(RK); } catch (x) {} render(); }
   });
-  countdown(); render();
+  function note() {
+    var el = document.getElementById('dash-note');
+    if (!el) { el = document.createElement('div'); el.id = 'dash-note'; el.className = 'dash-sub'; el.style.marginTop = '10px'; document.querySelector('.dash-grid').insertAdjacentElement('afterend', el); }
+    var ok = true; try { localStorage.setItem('_t', '1'); localStorage.removeItem('_t'); } catch (e) { ok = false; }
+    el.textContent = !ok ? 'This browser is blocking saved progress (private mode or a preview sandbox). Open the site normally to track results.' :
+      (location.protocol === 'file:' ? 'You opened these files from your computer. Some browsers keep saved progress separate for each file, so results may not show here. Hosting the pages on one site fixes this.' : '');
+  }
+  function refresh() { countdown(); render(); }
+  window.addEventListener('pageshow', refresh);
+  window.addEventListener('focus', refresh);
+  window.addEventListener('storage', refresh);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) refresh(); });
+  note(); refresh();
 })();
 </script>
 </body>

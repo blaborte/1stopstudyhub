@@ -347,8 +347,8 @@
       <div class="setup-section-label">Select Practice Test(s) — tap to toggle, pick one or more</div>
       <div class="option-grid cols-auto" id="test-select-grid">
         <div class="opt-btn selected" data-test="1" onclick="toggleTest(this,1)"><span class="ob-val">Practice Test 1</span><span class="ob-lbl">20 Questions</span></div>
-        <div class="opt-btn" data-test="2" onclick="toggleTest(this,2)"><span class="ob-val">Practice Test 2</span><span class="ob-lbl">30 Questions · Advanced</span></div>
-        <div class="opt-btn" data-test="all" onclick="toggleTest(this,'all')"><span class="ob-val">All Practice Tests</span><span class="ob-lbl">50 Questions</span></div>
+        <div class="opt-btn selected" data-test="2" onclick="toggleTest(this,2)"><span class="ob-val">Practice Test 2</span><span class="ob-lbl">30 Questions · Advanced</span></div>
+        <div class="opt-btn selected" data-test="all" onclick="toggleTest(this,'all')"><span class="ob-val">All Practice Tests</span><span class="ob-lbl">50 Questions</span></div>
       </div>
     </div>
     <div class="setup-section">
@@ -359,7 +359,7 @@
         <div class="opt-btn" data-count="30" onclick="selectCount(this,30)"><span class="ob-val">30</span><span class="ob-lbl">Medium</span></div>
         <div class="opt-btn" data-count="50" onclick="selectCount(this,50)"><span class="ob-val">50</span><span class="ob-lbl">Standard</span></div>
         <div class="opt-btn" data-count="100" onclick="selectCount(this,100)"><span class="ob-val">100</span><span class="ob-lbl">Extended</span></div>
-        <div class="opt-btn" id="all-q-btn" data-count="20" onclick="selectCount(this, parseInt(this.dataset.count))"><span class="ob-val">All</span><span class="ob-lbl">20 Qs</span></div>
+        <div class="opt-btn" id="all-q-btn" data-count="50" onclick="selectCount(this, parseInt(this.dataset.count))"><span class="ob-val">All</span><span class="ob-lbl">50 Qs</span></div>
       </div>
     </div>
     <div class="setup-section">
@@ -1219,7 +1219,7 @@ let curQ = 0;
 let answers = [];
 let revealed = [];
 let correct = 0, wrong = 0;
-let selectedTests = [1];
+let selectedTests = [1, 2];
 let selectedCount = 10;
 let selectedTime = 0;
 let timerInterval = null;
@@ -1290,6 +1290,7 @@ function toggleSessionBar() {
 function startExam() {
   const pool = getCombinedPool();
   const shuffled = [...pool].sort(() => Math.random() - 0.5);
+  sessionSaved = false;
   sessionQ = shuffled.slice(0, Math.min(selectedCount, pool.length));
   curQ = 0;
   answers = new Array(sessionQ.length).fill(null);
@@ -1532,11 +1533,36 @@ function updateScoreboard() {
 /* ══════════════════════════════════════
    END / RESULTS
 ══════════════════════════════════════ */
+let sessionSaved = false;
+function saveProgress(finished) {
+  if (sessionSaved || !sessionQ || !sessionQ.length) return;
+  try {
+    const dom = {}; let n = 0, c = 0;
+    sessionQ.forEach((q, i) => {
+      if (!revealed[i]) return;
+      n++;
+      const d = q.domain || 'Other';
+      dom[d] = dom[d] || [0, 0];
+      dom[d][1]++;
+      if (q.ans.slice().sort().join(',') === (answers[i] || []).slice().sort().join(',')) { dom[d][0]++; c++; }
+    });
+    if (!n) return;
+    const total = finished ? sessionQ.length : n;
+    const rec = JSON.parse(localStorage.getItem('saa_c03_results') || '[]');
+    rec.push({ t: Date.now(), total: total, correct: c, pct: Math.round(c / total * 100), tests: selectedTests.slice(), dom: dom });
+    localStorage.setItem('saa_c03_results', JSON.stringify(rec.slice(-50)));
+    sessionSaved = true;
+  } catch (e) {}
+}
+window.addEventListener('pagehide', function () { saveProgress(false); });
+
 function endExam() {
   clearInterval(timerInterval);
   const total = sessionQ.length;
   const skipped = total - correct - wrong;
   const pct = Math.round((correct / total) * 100);
+
+  saveProgress(true);
 
   document.getElementById('exam-screen').style.display = 'none';
   document.getElementById('res-score').textContent = `${correct}/${total}`;
@@ -1711,7 +1737,9 @@ function downloadPDFReport() {
 }
 
 function beginSession(questions, opts) {
+  sessionSaved = false;
   opts = opts || {};
+  sessionSaved = false;
   sessionQ = questions;
   curQ = 0;
   answers = new Array(sessionQ.length).fill(null);
@@ -1748,11 +1776,13 @@ function beginSession(questions, opts) {
 }
 
 function retakeSameSet() {
+  saveProgress(false);
   if (sessionQ.length === 0) return;
   beginSession(sessionQ.slice(), {timed: true});
 }
 
 function retakeIncorrectAndUnanswered() {
+  saveProgress(false);
   const missedQs = sessionQ.filter((q, i) => {
     if (!revealed[i]) return true;
     return !(q.ans.slice().sort().join(',') === (answers[i] || []).slice().sort().join(','));
@@ -1762,6 +1792,7 @@ function retakeIncorrectAndUnanswered() {
 }
 
 function backToSetup() {
+  saveProgress(false);
   clearInterval(timerInterval);
   document.getElementById('results-screen').style.display = 'none';
   document.getElementById('exam-screen').style.display = 'none';
