@@ -335,7 +335,7 @@
   <div class="hero-inner">
     <div class="exam-badge"><div class="bl-circle">BL</div><span>AWS Certified Solutions Architect – Associate SAA-C03</span></div>
     <h1>Practice <span class="accent">Tests</span></h1>
-    <p class="hero-sub">125 original questions across all 4 SAA-C03 domains, each with per-option rationale. Choose session length and timer, then start.</p>
+    <p class="hero-sub">145 original questions across all 4 SAA-C03 domains, each with per-option rationale. Choose session length and timer, then start.</p>
   </div>
 </div>
 
@@ -351,7 +351,8 @@
         <div class="opt-btn selected" data-test="3" onclick="toggleTest(this,3)"><span class="ob-val">Practice Test 3</span><span class="ob-lbl">25 Questions · Advanced</span></div>
         <div class="opt-btn selected" data-test="4" onclick="toggleTest(this,4)"><span class="ob-val">Practice Test 4</span><span class="ob-lbl">25 Questions · Advanced</span></div>
         <div class="opt-btn selected" data-test="5" onclick="toggleTest(this,5)"><span class="ob-val">Practice Test 5</span><span class="ob-lbl">25 Questions · Advanced</span></div>
-        <div class="opt-btn selected" data-test="all" onclick="toggleTest(this,'all')"><span class="ob-val">All Practice Tests</span><span class="ob-lbl">125 Questions</span></div>
+        <div class="opt-btn selected" data-test="6" onclick="toggleTest(this,6)"><span class="ob-val">Practice Test 6</span><span class="ob-lbl">20 Questions · Multi-service scenarios</span></div>
+        <div class="opt-btn selected" data-test="all" onclick="toggleTest(this,'all')"><span class="ob-val">All Practice Tests</span><span class="ob-lbl">145 Questions</span></div>
       </div>
     </div>
     <div class="setup-section">
@@ -362,7 +363,7 @@
         <div class="opt-btn" data-count="30" onclick="selectCount(this,30)"><span class="ob-val">30</span><span class="ob-lbl">Medium</span></div>
         <div class="opt-btn" data-count="50" onclick="selectCount(this,50)"><span class="ob-val">50</span><span class="ob-lbl">Standard</span></div>
         <div class="opt-btn" data-count="100" onclick="selectCount(this,100)"><span class="ob-val">100</span><span class="ob-lbl">Extended</span></div>
-        <div class="opt-btn" id="all-q-btn" data-count="125" onclick="selectCount(this, parseInt(this.dataset.count))"><span class="ob-val">All</span><span class="ob-lbl">125 Qs</span></div>
+        <div class="opt-btn" id="all-q-btn" data-count="145" onclick="selectCount(this, parseInt(this.dataset.count))"><span class="ob-val">All</span><span class="ob-lbl">145 Qs</span></div>
       </div>
     </div>
     <div class="setup-section">
@@ -2355,6 +2356,317 @@ const SAA_Q5 = [
   "domain": "Design Cost-Optimized Architectures"
  }
 ];
+const SAA_Q6 = [
+ {
+  "d": "1",
+  "q": "A company has 40 AWS accounts in an organization. The security team needs VPC Flow Logs, CloudTrail, and Config history from every account stored centrally and immutable for 7 years, queryable with SQL, with alerts on root account sign-ins within minutes. Which design meets this with the least operational effort?",
+  "opts": [
+   "A. GuardDuty enabled only in the management account",
+   "B. Daily scripts on an EC2 instance that copy logs to an EFS file system",
+   "C. Per-account CloudWatch Logs groups with 30-day retention and manual queries in each account",
+   "D. An organization CloudTrail and Config aggregator delivering to an Object Lock-protected S3 bucket in a log-archive account, Flow Logs published to the same bucket, Athena for queries, and an EventBridge rule on root sign-in events that notifies SNS"
+  ],
+  "ans": [
+   3
+  ],
+  "exp": "A is wrong because GuardDuty detects threats but does not retain Flow Logs, CloudTrail, and Config history for seven years or offer SQL queries. B is wrong because scripts add operational burden, EFS is not immutable, and nothing alerts on root usage. C is wrong because retention is too short, the logs are not centralized or immutable, and querying is manual. D is correct: every source lands in one immutable bucket, Athena queries it in place, and EventBridge reacts to root activity in minutes.",
+  "domain": "Design Secure Architectures"
+ },
+ {
+  "d": "1",
+  "q": "A mobile app signs users in with an Amazon Cognito user pool and writes to a DynamoDB table directly using temporary credentials. Each user must read and write only their own items, which use the user ID as the partition key. What should the architect configure?",
+  "opts": [
+   "A. One DynamoDB table per user created at sign-up",
+   "B. A shared IAM role with full table access, with the app filtering results on the client",
+   "C. A Cognito identity pool role whose IAM policy allows DynamoDB actions with the dynamodb:LeadingKeys condition set to the caller's Cognito identity ID",
+   "D. API keys embedded in the app that map each user to a partition"
+  ],
+  "ans": [
+   2
+  ],
+  "exp": "A is wrong because this does not scale and creates heavy management overhead. B is wrong because client-side filtering can be bypassed and every user could reach all items. C is correct: the condition limits every request to items whose partition key matches the caller's identity. D is wrong because embedded keys can be extracted and do not enforce per-item isolation.",
+  "domain": "Design Secure Architectures"
+ },
+ {
+  "d": "1",
+  "q": "A healthcare company stores PHI files in S3 and processes them on EC2 instances in private subnets with no internet route. Traffic must stay on the AWS network, only that VPC may read the bucket, keys must be company-controlled, all object-level access must be logged, and unexpected PII elsewhere must be detected. Which combination meets these needs?",
+  "opts": [
+   "A. An interface endpoint with ACLs for authenticated users, client-side encryption with keys stored on the instances, and VPC Flow Logs",
+   "B. An S3 gateway endpoint with an endpoint policy, a bucket policy conditioned on aws:SourceVpce, SSE-KMS with a customer managed key, CloudTrail data events for the bucket, and Macie discovery jobs",
+   "C. A NAT gateway, an IP-restricted public bucket policy, SSE-S3, and S3 server access logs only",
+   "D. A VPN to the bucket, SSE-S3, and GuardDuty only"
+  ],
+  "ans": [
+   1
+  ],
+  "exp": "A is wrong because ACLs allow any authenticated AWS user, keys on instances are poorly managed, and Flow Logs do not show object-level access. B is correct: traffic stays private, access is limited to the VPC endpoint, the company controls the key, object access is logged, and Macie finds PII. C is wrong because NAT routes over the internet path, SSE-S3 gives no key control, and nothing detects PII. D is wrong because S3 is not reached through a VPN, SSE-S3 gives no key control, and GuardDuty does not classify PII.",
+  "domain": "Design Secure Architectures"
+ },
+ {
+  "d": "1",
+  "q": "A company has 25 VPCs attached to a transit gateway. Security wants all outbound internet traffic from every VPC inspected by a stateful firewall and sent out through one shared set of NAT gateways. Which design achieves this with the least duplication?",
+  "opts": [
+   "A. An inspection VPC with AWS Network Firewall and NAT gateways, spoke VPC default routes pointing to the transit gateway, and transit gateway route tables directing that traffic to the inspection VPC",
+   "B. Security groups on each instance listing approved domains",
+   "C. VPC peering from every spoke to a central proxy VPC",
+   "D. A NAT gateway and firewall in every spoke VPC"
+  ],
+  "ans": [
+   0
+  ],
+  "exp": "A is correct: all egress follows one central, inspected path that is deployed once. B is wrong because security groups cannot filter by domain and provide no central stateful inspection. C is wrong because peering is not transitive, so spokes cannot reach the internet through a peer. D is wrong because this duplicates cost and management across 25 VPCs.",
+  "domain": "Design Secure Architectures"
+ },
+ {
+  "d": "1",
+  "q": "A public API built with API Gateway and Lambda reads from an Amazon RDS database through RDS Proxy. Which TWO measures best protect the API from injection attacks and protect the database credentials? (Select TWO)",
+  "opts": [
+   "A. Disable API Gateway throttling to avoid blocking users",
+   "B. Open the database security group to 0.0.0.0/0",
+   "C. Store the database credentials in Secrets Manager and let RDS Proxy and the function retrieve them through IAM",
+   "D. Put the database password in a Lambda environment variable",
+   "E. Attach an AWS WAF web ACL with managed SQL injection rules to the API stage"
+  ],
+  "ans": [
+   2,
+   4
+  ],
+  "exp": "A is wrong because throttling is a protection, and disabling it removes a defense. B is wrong because this exposes the database to the whole internet. C is correct: credentials stay out of code and can be rotated centrally. D is wrong because it is visible in function configuration and is not rotated automatically. E is correct: WAF inspects requests and blocks injection patterns before they reach Lambda.",
+  "domain": "Design Secure Architectures",
+  "multi": true
+ },
+ {
+  "d": "1",
+  "q": "A tools account runs a CodePipeline pipeline that must deploy CloudFormation stacks into a production account. Artifacts are stored in an S3 bucket encrypted with a KMS key in the tools account. What is required?",
+  "opts": [
+   "A. Manually copying artifacts into production for each release",
+   "B. The default aws/s3 key with the bucket shared to production",
+   "C. IAM users with access keys created in production and stored in the pipeline",
+   "D. A customer managed KMS key whose policy allows the production account, plus a cross-account IAM role in production that the pipeline assumes, with the artifact bucket policy allowing that role"
+  ],
+  "ans": [
+   3
+  ],
+  "exp": "A is wrong because manual copying defeats automated deployment. B is wrong because AWS managed keys cannot be shared with another account. C is wrong because long-term keys are a security risk and unnecessary with role assumption. D is correct: the production role can then decrypt artifacts, read them, and perform the deployment.",
+  "domain": "Design Secure Architectures"
+ },
+ {
+  "d": "2",
+  "q": "A retailer expects a flash sale with 50 times normal traffic for 30 minutes. Orders must never be lost or oversold, and the database is sized for normal load. Product pages are mostly static. Which architecture handles the spike?",
+  "opts": [
+   "A. SNS fanning orders out to EC2 workers that write to RDS",
+   "B. Turn off caching and rely on Auto Scaling to react",
+   "C. Scale the Aurora writer to its largest size for the day and send orders to it directly",
+   "D. CloudFront caching for the catalog, API Gateway placing orders on an SQS FIFO queue, and Lambda workers consuming at a controlled rate and writing to DynamoDB with conditional writes on stock"
+  ],
+  "ans": [
+   3
+  ],
+  "exp": "A is wrong because SNS does not buffer for slow consumers and provides no oversell protection. B is wrong because scaling lags a sudden spike, and removing the cache increases load. C is wrong because synchronous writes can still overload one writer and the cost is high. D is correct: caching offloads reads, the queue absorbs the spike without loss, and conditional writes prevent overselling.",
+  "domain": "Design Resilient Architectures"
+ },
+ {
+  "d": "2",
+  "q": "A web application must recover from a full Regional outage within 5 minutes with at most one second of data loss. It uses an ALB, an EC2 Auto Scaling group, Aurora MySQL, and user uploads in S3. Which design meets the objectives cost-effectively?",
+  "opts": [
+   "A. Cross-Region copies of nightly Aurora snapshots and S3 backups restored on demand",
+   "B. Aurora Multi-AZ and an Auto Scaling group across three AZs in one Region",
+   "C. Warm standby in a second Region with Aurora Global Database, S3 Cross-Region Replication, a scaled-down Auto Scaling group behind an ALB, and Route 53 failover records with health checks",
+   "D. Full active-active stacks in three Regions"
+  ],
+  "ans": [
+   2
+  ],
+  "exp": "A is wrong because nightly snapshots mean hours of data loss and slow recovery. B is wrong because this protects against AZ failure but not a Regional outage. C is correct: replication keeps data loss near one second, and the running scaled-down stack plus DNS failover recovers quickly at moderate cost. D is wrong because this exceeds the requirement and costs far more than needed.",
+  "domain": "Design Resilient Architectures"
+ },
+ {
+  "d": "2",
+  "q": "A Lambda function processes records from a Kinesis data stream. Occasionally one malformed record makes the function fail, the shard stops advancing, and records back up. How should the architect prevent this without losing the bad record?",
+  "opts": [
+   "A. Increase stream retention to 365 days",
+   "B. Add more shards",
+   "C. Enable BisectBatchOnFunctionError, set a maximum retry attempts value, and configure an on-failure destination (SQS or SNS) on the event source mapping",
+   "D. Increase the function timeout and memory"
+  ],
+  "ans": [
+   2
+  ],
+  "exp": "A is wrong because retention keeps data but the shard remains blocked. B is wrong because extra shards add throughput, but the blocked shard still stalls. C is correct: the bad record is isolated, retried a limited number of times, and then sent to a destination for inspection while processing continues. D is wrong because this does not stop repeated failures on the same record.",
+  "domain": "Design Resilient Architectures"
+ },
+ {
+  "d": "2",
+  "q": "A legacy Windows application uses SMB file shares and Active Directory authentication. It must keep running through an Availability Zone failure with automatic failover and no application changes. Which design fits?",
+  "opts": [
+   "A. Amazon FSx for Windows File Server in a Multi-AZ deployment joined to AWS Managed Microsoft AD, with the application servers in an Auto Scaling group across two AZs",
+   "B. Amazon EFS mounted over NFS on the Windows servers",
+   "C. One EC2 file server with EBS snapshots",
+   "D. S3 mounted with a third-party driver"
+  ],
+  "ans": [
+   0
+  ],
+  "exp": "A is correct: FSx provides SMB with AD integration and automatic failover between AZs. B is wrong because EFS uses NFS, while the application needs SMB with Active Directory. C is wrong because an AZ failure takes the server down and recovery is manual. D is wrong because this is not an SMB and AD file system with built-in failover.",
+  "domain": "Design Resilient Architectures"
+ },
+ {
+  "d": "2",
+  "q": "Images uploaded to S3 trigger a Lambda function that creates thumbnails. During campaigns uploads spike 10 times and some events are lost when the function is throttled. Which TWO changes make the pipeline more resilient? (Select TWO)",
+  "opts": [
+   "A. Make the bucket public to reduce latency",
+   "B. Send S3 event notifications to an SQS queue that Lambda consumes through an event source mapping",
+   "C. Increase the function timeout to 15 minutes",
+   "D. Replace notifications with a cron job that polls the bucket",
+   "E. Configure a dead-letter queue with a redrive policy for messages that fail repeatedly"
+  ],
+  "ans": [
+   1,
+   4
+  ],
+  "exp": "A is wrong because this is insecure and unrelated to event loss. B is correct: the queue buffers the spike and Lambda drains it at a sustainable rate. C is wrong because a longer timeout does not address throttling or lost events. D is wrong because polling is slower, costlier, and less reliable. E is correct: failed messages are kept for inspection and replay instead of being lost.",
+  "domain": "Design Resilient Architectures",
+  "multi": true
+ },
+ {
+  "d": "3",
+  "q": "A mobile game needs a leaderboard updated and read thousands of times per second with sub-millisecond latency, plus analytics on every game event the next morning at the lowest cost. Which combination fits?",
+  "opts": [
+   "A. DynamoDB Scan for the leaderboard and an always-on EMR cluster",
+   "B. RDS MySQL for the leaderboard and Redshift for events",
+   "C. S3 objects updated on each score and CloudWatch Logs Insights",
+   "D. ElastiCache for Redis sorted sets for the leaderboard, game events streamed through Kinesis to S3, and Athena for next-day analytics"
+  ],
+  "ans": [
+   3
+  ],
+  "exp": "A is wrong because scans are slow and costly at this rate, and a permanent EMR cluster is expensive. B is wrong because RDS cannot match sub-millisecond ranking at that rate, and a Redshift cluster costs more for next-day ad-hoc queries. C is wrong because S3 object updates cannot serve leaderboard latency. D is correct: Redis gives in-memory ranking at very low latency, and S3 with Athena is inexpensive for infrequent analysis.",
+  "domain": "Design High-Performing Architectures"
+ },
+ {
+  "d": "3",
+  "q": "A subscription video site stores videos in S3 for viewers worldwide. Only paying subscribers may watch, direct S3 URLs must not work, and startup latency must be low. Which design fits?",
+  "opts": [
+   "A. An EC2 proxy in one Region streaming from S3",
+   "B. Pre-signed S3 URLs generated once and published on the page",
+   "C. A public bucket with long random object names",
+   "D. CloudFront with a private S3 bucket behind origin access control, using signed cookies issued after subscriber authentication"
+  ],
+  "ans": [
+   3
+  ],
+  "exp": "A is wrong because a single-Region proxy adds latency and becomes a bottleneck. B is wrong because published links leak and give no CDN performance. C is wrong because obscurity is not access control and URLs can be shared. D is correct: content is cached near viewers, S3 cannot be reached directly, and only authenticated subscribers get access.",
+  "domain": "Design High-Performing Architectures"
+ },
+ {
+  "d": "3",
+  "q": "A research team runs 50,000 independent genomics jobs that each read 20 TB of shared reference data held in S3 with very high throughput, and write results back to S3. Jobs tolerate interruption, and cost must be minimal. What fits best?",
+  "opts": [
+   "A. On-Demand EC2 instances that copy 20 TB from S3 to their own gp3 volumes",
+   "B. EFS in bursting mode on Dedicated Hosts",
+   "C. AWS Lambda functions reading the data from S3",
+   "D. AWS Batch with Spot compute environments and an FSx for Lustre file system linked to the S3 bucket"
+  ],
+  "ans": [
+   3
+  ],
+  "exp": "A is wrong because copying that much data per instance is slow and costly, and On-Demand is pricier than Spot. B is wrong because EFS bursting throughput is lower than Lustre and Dedicated Hosts raise cost. C is wrong because jobs of this size exceed Lambda limits and need a shared high-throughput file system. D is correct: Batch schedules jobs on cheap Spot capacity and Lustre provides shared, very high throughput access to the S3 data.",
+  "domain": "Design High-Performing Architectures"
+ },
+ {
+  "d": "3",
+  "q": "A SaaS API serves users in North America, Europe, and Asia with a 50 ms latency target and must keep serving if any Region fails. Tenant data is key-value. Which architecture fits?",
+  "opts": [
+   "A. S3 static website hosting with Cross-Region Replication",
+   "B. EC2 in one Region with read replicas in the others",
+   "C. A single-Region ALB with Aurora, and CloudFront caching POST requests",
+   "D. API Gateway and Lambda in each of three Regions, DynamoDB global tables, and Route 53 latency-based routing with health checks"
+  ],
+  "ans": [
+   3
+  ],
+  "exp": "A is wrong because static hosting cannot run an API. B is wrong because writes stay in one Region, missing both the latency and failure goals. C is wrong because one Region cannot survive a Regional failure and POST requests are not cacheable. D is correct: users reach the nearest healthy Region and each Region can read and write locally.",
+  "domain": "Design High-Performing Architectures"
+ },
+ {
+  "d": "3",
+  "q": "An on-premises Oracle database must feed a cloud analytics platform with near-real-time changes and minimal load on the source. Analysts use SQL and dashboards, and cost must stay low for infrequent queries. Which design fits?",
+  "opts": [
+   "A. AWS DMS with change data capture writing Parquet to S3, the Glue Data Catalog, Athena for queries, and QuickSight for dashboards",
+   "B. A custom script querying Oracle every minute over Direct Connect",
+   "C. Kinesis Data Firehose reading the Oracle redo logs directly",
+   "D. Nightly full exports over a VPN loaded into RDS"
+  ],
+  "ans": [
+   0
+  ],
+  "exp": "A is correct: CDC streams changes with low source impact, and Athena with QuickSight is inexpensive for infrequent use. B is wrong because frequent polling loads the source and needs custom code. C is wrong because Firehose cannot read database logs. D is wrong because full exports add load, lag a day, and RDS is not an analytics store.",
+  "domain": "Design High-Performing Architectures"
+ },
+ {
+  "d": "4",
+  "q": "A company runs steady production workloads, development environments used only during business hours, and CI/CD build agents that can restart if interrupted. Which TWO actions reduce cost the most? (Select TWO)",
+  "opts": [
+   "A. Buy 3-year Reserved Instances for the development environments",
+   "B. Switch the production baseline to On-Demand for flexibility",
+   "C. Cover the steady production baseline with Compute Savings Plans",
+   "D. Move all workloads to Dedicated Hosts",
+   "E. Run the CI/CD build agents on Spot Instances"
+  ],
+  "ans": [
+   2,
+   4
+  ],
+  "exp": "A is wrong because dev runs a fraction of the hours, so reserving wastes money. B is wrong because On-Demand costs more than committed pricing for steady use. C is correct: commitments discount the always-on baseline. D is wrong because Dedicated Hosts add cost without a need. E is correct: interruption-tolerant jobs get deep Spot discounts.",
+  "domain": "Design Cost-Optimized Architectures",
+  "multi": true
+ },
+ {
+  "d": "4",
+  "q": "An application sends 5 TB of logs per month to CloudWatch Logs. Logs are searched only during the first 7 days but must be kept for one year for audits and are queried rarely. How can cost fall the most without breaking requirements?",
+  "opts": [
+   "A. Write logs to EBS volumes on an EC2 log server",
+   "B. Keep one year of retention in CloudWatch Logs",
+   "C. Delete logs after 7 days",
+   "D. Set 7-day CloudWatch Logs retention, stream logs through Firehose to S3 with a lifecycle policy to Glacier, and query archived logs with Athena when needed"
+  ],
+  "ans": [
+   3
+  ],
+  "exp": "A is wrong because this adds server cost and management, and EBS costs more than S3. B is wrong because a year in CloudWatch Logs costs far more than S3 or Glacier. C is wrong because this violates the one-year audit requirement. D is correct: recent logs stay searchable while the long-term copy sits in inexpensive storage.",
+  "domain": "Design Cost-Optimized Architectures"
+ },
+ {
+  "d": "4",
+  "q": "A microservices platform on EKS across three AZs shows high NAT gateway charges, with most traffic going to S3, DynamoDB, ECR, and CloudWatch, plus significant cross-AZ transfer between chatty services. Which actions cut cost the most?",
+  "opts": [
+   "A. Add NAT gateways in more AZs",
+   "B. Gateway endpoints for S3 and DynamoDB, interface endpoints for ECR and CloudWatch, and topology-aware routing that keeps chatty traffic within an AZ",
+   "C. Move all pods into one AZ",
+   "D. Assign public IPs to pods to bypass NAT"
+  ],
+  "ans": [
+   1
+  ],
+  "exp": "A is wrong because more gateways add hourly cost and keep per-GB processing charges. B is correct: traffic bypasses NAT processing charges and cross-AZ transfer shrinks. C is wrong because this removes AZ fault tolerance. D is wrong because this adds internet transfer cost and weakens security.",
+  "domain": "Design Cost-Optimized Architectures"
+ },
+ {
+  "d": "4",
+  "q": "A company runs an API with a steady 2,000 requests per second around the clock, and each request needs about 200 ms of CPU. Lambda costs have grown sharply. Which change likely lowers cost the most while meeting latency?",
+  "opts": [
+   "A. Increase Lambda memory to the maximum",
+   "B. Cache every API response in API Gateway",
+   "C. Use provisioned concurrency for all traffic",
+   "D. Run the API on containers (ECS on Fargate or on Graviton EC2) behind an ALB with Compute Savings Plan coverage"
+  ],
+  "ans": [
+   3
+  ],
+  "exp": "A is wrong because a larger memory size raises the per-millisecond price. B is wrong because responses differ per request, so caching everything would return wrong data. C is wrong because provisioned concurrency adds a charge on top of invocation costs. D is correct: at sustained high utilization, committed container capacity costs less than per-invocation pricing.",
+  "domain": "Design Cost-Optimized Architectures"
+ }
+];
 const DOMAIN_COLORS={"1":"#E74C3C","2":"#2E86C1","3":"#FF9900","4":"#27AE60"};
 const DOMAIN_NAMES={"1": "Design Secure Architectures", "2": "Design Resilient Architectures", "3": "Design High-Performing Architectures", "4": "Design Cost-Optimized Architectures"};
 let sessionQ = [];
@@ -2362,16 +2674,16 @@ let curQ = 0;
 let answers = [];
 let revealed = [];
 let correct = 0, wrong = 0;
-let selectedTests = [1, 2, 3, 4, 5];
+let selectedTests = [1, 2, 3, 4, 5, 6];
 let selectedCount = 10;
 let selectedTime = 0;
 let timerInterval = null;
 let timeLeft = 0;
 
-const TEST_NAMES = {1: 'SAA-C03 Practice Test 1', 2: 'SAA-C03 Practice Test 2', 3: 'SAA-C03 Practice Test 3', 4: 'SAA-C03 Practice Test 4', 5: 'SAA-C03 Practice Test 5'};
-const ALL_TEST_IDS = [1, 2, 3, 4, 5];
+const TEST_NAMES = {1: 'SAA-C03 Practice Test 1', 2: 'SAA-C03 Practice Test 2', 3: 'SAA-C03 Practice Test 3', 4: 'SAA-C03 Practice Test 4', 5: 'SAA-C03 Practice Test 5', 6: 'SAA-C03 Practice Test 6 (Scenarios)'};
+const ALL_TEST_IDS = [1, 2, 3, 4, 5, 6];
 
-function getPoolForTest(t) { return ({1: SAA_Q, 2: SAA_Q2, 3: SAA_Q3, 4: SAA_Q4, 5: SAA_Q5})[t] || SAA_Q; }
+function getPoolForTest(t) { return ({1: SAA_Q, 2: SAA_Q2, 3: SAA_Q3, 4: SAA_Q4, 5: SAA_Q5, 6: SAA_Q6})[t] || SAA_Q; }
 function getCombinedPool() {
   let combined = [];
   selectedTests.slice().sort().forEach(t => { combined = combined.concat(getPoolForTest(t)); });
