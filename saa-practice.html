@@ -2681,7 +2681,7 @@ const SAA_Q7 = [
   "ans": [
    3
   ],
-  "exp": "S3 static website endpoints only accept HTTP, and an ALB cannot route directly to an S3 bucket. CloudFront accepts both HTTP and HTTPS requests at the edge and redirects HTTP traffic to HTTPS.",
+  "exp": "A is wrong because S3 website endpoints serve only HTTP, so denying non-HTTPS requests would block every visitor. B is wrong because Transfer Acceleration speeds transfers and access logs only record requests, so neither enforces secure connections. C is wrong because an ALB cannot use an S3 website endpoint as a target, so this design is not possible. D is correct: S3 static website endpoints only accept HTTP, and an ALB cannot route directly to an S3 bucket. CloudFront accepts both HTTP and HTTPS requests at the edge and redirects HTTP traffic to HTTPS.",
   "domain": "Design Secure Architectures"
  },
  {
@@ -2696,7 +2696,7 @@ const SAA_Q7 = [
   "ans": [
    3
   ],
-  "exp": "Amazon S3 provides highly durable, simultaneous multi-user read access across a 7-year retention period at a fraction of the per-GB cost of Amazon EBS or Amazon EFS.",
+  "exp": "A is wrong because EBS costs more per GB and attaches to a single instance, so simultaneous access to 7 years of records is impractical. B is wrong because EFS supports shared access but costs far more per GB than S3 for long-term retention. C is wrong because instance store data is lost when the instance stops or fails, so it cannot retain records for 7 years. D is correct: Amazon S3 provides highly durable, simultaneous multi-user read access across a 7-year retention period at a fraction of the per-GB cost of Amazon EBS or Amazon EFS.",
   "domain": "Design Cost-Optimized Architectures"
  },
  {
@@ -2711,7 +2711,7 @@ const SAA_Q7 = [
   "ans": [
    1
   ],
-  "exp": "Separating the dynamic paths into dedicated ALB target groups and independent Auto Scaling groups isolates compute capacity so CPU-heavy /reports bursts cannot starve /generateToken requests.",
+  "exp": "A is wrong because API Gateway in front still forwards both paths to the same target group, so they keep sharing capacity. B is correct: Separating the dynamic paths into dedicated ALB target groups and independent Auto Scaling groups isolates compute capacity so CPU-heavy /reports bursts cannot starve /generateToken requests. C is wrong because larger instances do not isolate the paths, so heavy /reports traffic can still starve /generateToken. D is wrong because cache behaviors help only with cacheable content, and these dynamic CPU-bound requests still reach the same shared targets.",
   "domain": "Design High-Performing Architectures"
  },
  {
@@ -2726,7 +2726,7 @@ const SAA_Q7 = [
   "ans": [
    3
   ],
-  "exp": "Amazon Aurora Serverless v2 is MySQL-compatible and automatically scales database compute capacity up for unpredictable bursts and down during long idle periods without manual instance resizing or application rewrites.",
+  "exp": "A is wrong because a Single-AZ instance that is resized manually needs relaunching and downtime, and it does not scale automatically or cut cost while idle. B is wrong because Reserved Instances commit to paying for capacity around the clock, and scaling by CLI is manual. C is wrong because DynamoDB is NoSQL, so the relational tables and queries would have to be redesigned and rewritten. D is correct: Amazon Aurora Serverless v2 is MySQL-compatible and automatically scales database compute capacity up for unpredictable bursts and down during long idle periods without manual instance resizing or application rewrites.",
   "domain": "Design Cost-Optimized Architectures"
  },
  {
@@ -2741,7 +2741,7 @@ const SAA_Q7 = [
   "ans": [
    3
   ],
-  "exp": "AWS Site-to-Site VPN establishes an encrypted IPsec tunnel over the internet between an on-premises network and AWS quickly and at low cost for low-bandwidth workloads.",
+  "exp": "A is wrong because Client VPN connects individual users to AWS and is not a site-to-site link for an on-premises environment. B is wrong because Direct Connect has high fixed costs and takes weeks to provision, so it is neither quick nor the cheapest. C is wrong because a bastion host provides administrative SSH access to instances and is not a network connection between environments. D is correct: AWS Site-to-Site VPN establishes an encrypted IPsec tunnel over the internet between an on-premises network and AWS quickly and at low cost for low-bandwidth workloads.",
   "domain": "Design Secure Architectures"
  },
  {
@@ -2756,7 +2756,7 @@ const SAA_Q7 = [
   "ans": [
    3
   ],
-  "exp": "AWS X-Ray provides end-to-end distributed tracing across serverless applications and APIs and is configured per resource within the teams' AWS CloudFormation templates rather than via Control Tower.",
+  "exp": "A is wrong because CloudTrail records API activity and does not provide traces showing how individual services perform. B is wrong because X-Ray tracing is enabled on the application resources, and Control Tower cannot turn it on across accounts. C is wrong because CloudWatch gathers metrics and logs and does not provide distributed traces across services. D is correct: AWS X-Ray provides end-to-end distributed tracing across serverless applications and APIs and is configured per resource within the teams' AWS CloudFormation templates rather than via Control Tower.",
   "domain": "Design Resilient Architectures"
  },
  {
@@ -2771,7 +2771,7 @@ const SAA_Q7 = [
   "ans": [
    1
   ],
-  "exp": "A 2-hour runtime exceeds AWS Lambda's 15-minute execution limit. AWS Fargate with Fargate Spot runs serverless containers without duration limits at deep Spot discounts for interruptible jobs.",
+  "exp": "A is wrong because Lambda functions are limited to 15 minutes, so 2-hour jobs cannot run. B is correct: A 2-hour runtime exceeds AWS Lambda's 15-minute execution limit. AWS Fargate with Fargate Spot runs serverless containers without duration limits at deep Spot discounts for interruptible jobs. C is wrong because standard Fargate costs more than Fargate Spot, and these jobs can tolerate interruption. D is wrong because provisioned concurrency is still limited to 15 minutes per invocation and adds cost.",
   "domain": "Design Cost-Optimized Architectures"
  },
  {
@@ -2786,7 +2786,7 @@ const SAA_Q7 = [
   "ans": [
    2
   ],
-  "exp": "AWS Compute Optimizer natively analyzes CloudWatch utilization metrics to generate rightsizing and cost recommendations across EC2 instances, Auto Scaling groups, and Amazon EBS volumes.",
+  "exp": "A is wrong because the Cost and Usage Report contains billing data and not rightsizing recommendations. B is wrong because billing alerts only notify when spending crosses a threshold and offer no recommendations. C is correct: AWS Compute Optimizer natively analyzes CloudWatch utilization metrics to generate rightsizing and cost recommendations across EC2 instances, Auto Scaling groups, and Amazon EBS volumes. D is wrong because Compute Optimizer already covers Auto Scaling groups and EBS volumes, so analyzing a report is extra manual effort.",
   "domain": "Design Cost-Optimized Architectures"
  },
  {
@@ -2801,7 +2801,7 @@ const SAA_Q7 = [
   "ans": [
    1
   ],
-  "exp": "Lambda and Amazon SQS decouple high-volume ingestion from independent serverless article processing, while Amazon S3 stores the processed articles durably for one year (SQS caps retention at 14 days and ElastiCache is volatile).",
+  "exp": "A is wrong because one large instance with in-memory processing cannot scale independently per article and can lose data held in memory. B is correct: Lambda and Amazon SQS decouple high-volume ingestion from independent serverless article processing, while Amazon S3 stores the processed articles durably for one year (SQS caps retention at 14 days and ElastiCache is volatile). C is wrong because ElastiCache for Memcached is a cache and not durable storage, so articles could be lost. D is wrong because SQS keeps messages for at most 14 days, so a second queue cannot store articles for one year.",
   "domain": "Design Resilient Architectures"
  },
  {
@@ -2816,7 +2816,7 @@ const SAA_Q7 = [
   "ans": [
    0
   ],
-  "exp": "Decoupling the stack into an Amazon RDS for MariaDB Multi-AZ DB instance and a load-balanced Multi-AZ Auto Scaling group eliminates single points of failure across both tiers.",
+  "exp": "A is correct: Decoupling the stack into an Amazon RDS for MariaDB Multi-AZ DB instance and a load-balanced Multi-AZ Auto Scaling group eliminates single points of failure across both tiers. B is wrong because Application Migration Service rehosts servers and does not convert an application into a Lambda function, and Lambda has no Multi-AZ option. C is wrong because restoring from backups after a failed health check takes time and requires data copying, so it is not highly available. D is wrong because a stopped standby database instance does not replicate data or fail over automatically.",
   "domain": "Design Resilient Architectures"
  },
  {
@@ -2831,7 +2831,7 @@ const SAA_Q7 = [
   "ans": [
    1
   ],
-  "exp": "Because the 500 offending IP addresses change weekly, an AWS WAF rate-based rule attached to the ALB automatically blocks excessive request rates from any IP without manual weekly IP list updates.",
+  "exp": "A is wrong because security groups contain only allow rules and cannot deny specific addresses, and the addresses change every week. B is correct: Because the 500 offending IP addresses change weekly, an AWS WAF rate-based rule attached to the ALB automatically blocks excessive request rates from any IP without manual weekly IP list updates. C is wrong because an allow list of specific CIDR ranges would block legitimate students around the world. D is wrong because an IP set must be updated by hand each week as the attacking addresses change.",
   "domain": "Design Secure Architectures"
  },
  {
@@ -2846,7 +2846,7 @@ const SAA_Q7 = [
   "ans": [
    1
   ],
-  "exp": "Setting the Auto Scaling health check grace period to 200 seconds prevents Auto Scaling from acting on failed health checks while instances complete their 3-minute (180-second) initialization.",
+  "exp": "A is wrong because an instance refresh checkpoint delay applies to rolling replacements and does not delay health checks on new instances. B is correct: Setting the Auto Scaling health check grace period to 200 seconds prevents Auto Scaling from acting on failed health checks while instances complete their 3-minute (180-second) initialization. C is wrong because default instance warmup affects when new instances count toward scaling metrics, not when health checks begin. D is wrong because a lifecycle hook can hold instances in a pending state, but it needs extra setup and completion logic, so it has more overhead.",
   "domain": "Design Resilient Architectures"
  },
  {
@@ -2861,7 +2861,7 @@ const SAA_Q7 = [
   "ans": [
    3
   ],
-  "exp": "A CloudWatch Logs data protection policy automatically scans ingested log events for managed PII identifiers and masks sensitive values across all CloudWatch queries, views, and downstream exports.",
+  "exp": "A is wrong because a Lambda function triggered by new log streams cannot mask data at the moment logs are viewed. B is wrong because Macie identifies sensitive data but does not mask it in CloudWatch Logs. C is wrong because Kinesis does not mask data natively, and exporting the logs means building a pipeline. D is correct: A CloudWatch Logs data protection policy automatically scans ingested log events for managed PII identifiers and masks sensitive values across all CloudWatch queries, views, and downstream exports.",
   "domain": "Design Secure Architectures"
  },
  {
@@ -2876,7 +2876,7 @@ const SAA_Q7 = [
   "ans": [
    0
   ],
-  "exp": "Using the SNS-to-SQS fan-out pattern allows the order AI agent to publish each event once to SNS while delivering identical copies independently to both the inventory SQS queue and the analytics SQS queue.",
+  "exp": "A is correct: Using the SNS-to-SQS fan-out pattern allows the order AI agent to publish each event once to SNS while delivering identical copies independently to both the inventory SQS queue and the analytics SQS queue. B is wrong because an SQS queue cannot publish to two queues, so the producer would need rewriting to send every message twice and keep both in sync. C is wrong because only the new queue is subscribed, so the existing inventory queue would stop receiving events. D is wrong because chaining a Lambda function adds latency and code to maintain and is not true fan-out.",
   "domain": "Design Resilient Architectures"
  },
  {
@@ -2891,7 +2891,7 @@ const SAA_Q7 = [
   "ans": [
    2
   ],
-  "exp": "Amazon EMR on AWS Outposts runs an AWS-managed data analytics cluster physically inside the company's on-premises data center so regulated PostgreSQL data is processed locally without leaving the premises.",
+  "exp": "A is wrong because an RDS database in AWS would put the data in the cloud, and an interface endpoint does not connect an on-premises database to RDS. B is wrong because self-managed analytics software on EC2 is not an AWS managed analytics service. C is correct: Amazon EMR on AWS Outposts runs an AWS-managed data analytics cluster physically inside the company's on-premises data center so regulated PostgreSQL data is processed locally without leaving the premises. D is wrong because an EMR cluster in the Region with RDS for SQL Server does not fit a PostgreSQL platform and moves processing away from the on-premises data.",
   "domain": "Design High-Performing Architectures"
  },
  {
@@ -2906,7 +2906,7 @@ const SAA_Q7 = [
   "ans": [
    3
   ],
-  "exp": "Because the Lambda execution role in Account A already has s3:GetObject permission, attaching a resource-based S3 bucket policy in Account B grants direct cross-account read access without switching execution roles.",
+  "exp": "A is wrong because assuming a role in Account B replaces the function's Account A credentials, so it would lose access to Account A resources during the invocation. B is wrong because a VPC endpoint policy cannot grant access to a bucket in another account on its own. C is wrong because an identity policy in Account A is not enough, because the bucket in Account B must also allow the access through its bucket policy. D is correct: Because the Lambda execution role in Account A already has s3:GetObject permission, attaching a resource-based S3 bucket policy in Account B grants direct cross-account read access without switching execution roles.",
   "domain": "Design Secure Architectures"
  },
  {
@@ -2921,7 +2921,7 @@ const SAA_Q7 = [
   "ans": [
    0
   ],
-  "exp": "Amazon SQS FIFO queues durably store messages between decoupled tiers to prevent data loss while enforcing message deduplication and exactly-once processing.",
+  "exp": "A is correct: Amazon SQS FIFO queues durably store messages between decoupled tiers to prevent data loss while enforcing message deduplication and exactly-once processing. B is wrong because an API Gateway HTTP API is a request front door and does not store messages for a worker tier. C is wrong because standard queues provide at-least-once delivery, so a form could be processed more than once. D is wrong because a synchronous workflow couples the tiers, and data can be lost if the worker is unavailable.",
   "domain": "Design Resilient Architectures"
  },
  {
@@ -2936,7 +2936,7 @@ const SAA_Q7 = [
   "ans": [
    2
   ],
-  "exp": "Scheduled scaling actions let Amazon EC2 Auto Scaling proactively scale out before Monday morning releases and scale back in after Wednesday evening according to a predictable recurring timetable.",
+  "exp": "A is wrong because target tracking reacts to metrics after load has already risen, so it does not follow a known weekly schedule. B is wrong because simple scaling reacts to alarms and waits for cooldowns, so it lags a predictable surge. C is correct: Scheduled scaling actions let Amazon EC2 Auto Scaling proactively scale out before Monday morning releases and scale back in after Wednesday evening according to a predictable recurring timetable. D is wrong because step scaling is also metric-driven and lags behind the schedule.",
   "domain": "Design Cost-Optimized Architectures"
  },
  {
@@ -2951,7 +2951,7 @@ const SAA_Q7 = [
   "ans": [
    0
   ],
-  "exp": "Associating a secondary IPv4 CIDR block directly expands available IP addresses within the existing VPC without creating, peering, or routing across a second VPC.",
+  "exp": "A is correct: Associating a secondary IPv4 CIDR block directly expands available IP addresses within the existing VPC without creating, peering, or routing across a second VPC. B is wrong because a second VPC with peering needs more resources and route updates than adding a CIDR block. C is wrong because a transit gateway adds cost and configuration just to connect a second VPC. D is wrong because a software VPN on EC2 adds the most management work and has throughput limits.",
   "domain": "Design High-Performing Architectures"
  },
  {
@@ -2966,7 +2966,7 @@ const SAA_Q7 = [
   "ans": [
    1
   ],
-  "exp": "RDS Provisioned IOPS SSD storage is designed for high-I/O relational database workloads that require consistent throughput and low latency across both heavy reads and heavy writes.",
+  "exp": "A is wrong because Multi-AZ improves availability and does not improve I/O performance. B is correct: RDS Provisioned IOPS SSD storage is designed for high-I/O relational database workloads that require consistent throughput and low latency across both heavy reads and heavy writes. C is wrong because General Purpose SSD cannot guarantee consistent low latency and throughput for heavy I/O. D is wrong because read replicas offload reads only and do not help write-intensive workloads.",
   "domain": "Design High-Performing Architectures"
  },
  {
@@ -2981,7 +2981,7 @@ const SAA_Q7 = [
   "ans": [
    0
   ],
-  "exp": "By default, an Auto Scaling group checks EC2 instance status only. Enabling Elastic Load Balancing (ELB) health checks instructs Auto Scaling to terminate and replace instances marked unhealthy by the ALB.",
+  "exp": "A is correct: By default, an Auto Scaling group checks EC2 instance status only. Enabling Elastic Load Balancing (ELB) health checks instructs Auto Scaling to terminate and replace instances marked unhealthy by the ALB. B is wrong because a shorter timeout and a corrected path change the ALB health check, but the group still replaces instances only on EC2 status checks unless ELB checks are enabled. C is wrong because suspending ReplaceUnhealthy stops instance replacement entirely. D is wrong because EC2 status checks do not detect application-level failures, so unhealthy applications would not be replaced.",
   "domain": "Design Resilient Architectures"
  },
  {
@@ -2996,7 +2996,7 @@ const SAA_Q7 = [
   "ans": [
    3
   ],
-  "exp": "Creating one EFS mount target in each Availability Zone lets EC2 instances mount the file system locally within their own Availability Zone, minimizing latency and avoiding cross-AZ traffic.",
+  "exp": "A is wrong because a single mount target for the VPC is not enough, because you create one mount target per Availability Zone. B is wrong because sharing a directory from one AZ adds an extra hop and makes other AZs depend on that AZ. C is wrong because you can create only one mount target per Availability Zone, not one per instance. D is correct: Creating one EFS mount target in each Availability Zone lets EC2 instances mount the file system locally within their own Availability Zone, minimizing latency and avoiding cross-AZ traffic.",
   "domain": "Design High-Performing Architectures"
  },
  {
@@ -3011,7 +3011,7 @@ const SAA_Q7 = [
   "ans": [
    1
   ],
-  "exp": "Amazon EKS Connector registers external and on-premises Kubernetes clusters so all clusters and workloads can be viewed centrally in the Amazon EKS console.",
+  "exp": "A is wrong because Container Insights collects metrics and logs but does not register on-premises clusters in a central console. B is correct: Amazon EKS Connector registers external and on-premises Kubernetes clusters so all clusters and workloads can be viewed centrally in the Amazon EKS console. C is wrong because Systems Manager does not provide a view of Kubernetes clusters and workloads. D is wrong because EKS Anywhere runs clusters on premises and is not a primary cluster for viewing the others.",
   "domain": "Design High-Performing Architectures"
  },
  {
@@ -3026,7 +3026,7 @@ const SAA_Q7 = [
   "ans": [
    1
   ],
-  "exp": "Amazon Route 53 failover routing paired with health checks on the primary Region automatically redirects DNS queries to the passive secondary Region when the primary becomes unhealthy.",
+  "exp": "A is wrong because weighted routing splits traffic between both locations, so it is not an active-passive failover. B is correct: Amazon Route 53 failover routing paired with health checks on the primary Region automatically redirects DNS queries to the passive secondary Region when the primary becomes unhealthy. C is wrong because simple routing does not use health checks, so traffic would not move on failure. D is wrong because geolocation routes users by their location and not by instance availability.",
   "domain": "Design Resilient Architectures"
  },
  {
@@ -3041,7 +3041,7 @@ const SAA_Q7 = [
   "ans": [
    3
   ],
-  "exp": "Placing both EC2 tiers into separate Auto Scaling groups allows the frontend to scale dynamically with incoming network traffic while the backend scales independently based on SQS queue backlog.",
+  "exp": "A is wrong because doubling instances is a static change that may still fall short, and a dead-letter queue only holds failed messages. B is wrong because scaling only the frontend leaves the backend as a bottleneck. C is wrong because caching cannot absorb transactional sales requests, which must be processed. D is correct: Placing both EC2 tiers into separate Auto Scaling groups allows the frontend to scale dynamically with incoming network traffic while the backend scales independently based on SQS queue backlog.",
   "domain": "Design Resilient Architectures"
  },
  {
@@ -3056,7 +3056,7 @@ const SAA_Q7 = [
   "ans": [
    2
   ],
-  "exp": "AWS IAM Identity Center connects directly to an external IdP to provision users and groups and manage single sign-on permissions centrally across all accounts in AWS Organizations.",
+  "exp": "A is wrong because creating IAM users for thousands of employees in each account is heavy to manage and defeats centralized authentication. B is wrong because root users should not be used for employee access, and root passwords cannot be synchronized this way. C is correct: AWS IAM Identity Center connects directly to an external IdP to provision users and groups and manage single sign-on permissions centrally across all accounts in AWS Organizations. D is wrong because AWS RAM shares resources and does not grant IdP users access to accounts.",
   "domain": "Design Secure Architectures"
  },
  {
@@ -3071,7 +3071,7 @@ const SAA_Q7 = [
   "ans": [
    1
   ],
-  "exp": "Amazon SQS buffers and stores orders during batch surges (unlike push-based SNS), while AWS Step Functions orchestrates the Lambda microservices according to a defined workflow and centrally tracks execution state.",
+  "exp": "A is wrong because SNS does not store orders for the daily batch, so a queue is needed to hold them. B is correct: Amazon SQS buffers and stores orders during batch surges (unlike push-based SNS), while AWS Step Functions orchestrates the Lambda microservices according to a defined workflow and centrally tracks execution state. C is wrong because EventBridge distributes events but does not centrally track each order's processing steps the way a workflow does. D is wrong because SNS and EventBridge do not store the orders or track per-order processing steps.",
   "domain": "Design Resilient Architectures"
  },
  {
@@ -3086,7 +3086,7 @@ const SAA_Q7 = [
   "ans": [
    0
   ],
-  "exp": "Amazon CloudFront caches images at global edge locations to speed up downloads while S3 Transfer Acceleration speeds up global uploads to the existing S3 bucket with minimal configuration effort.",
+  "exp": "A is correct: Amazon CloudFront caches images at global edge locations to speed up downloads while S3 Transfer Acceleration speeds up global uploads to the existing S3 bucket with minimal configuration effort. B is wrong because a multi-Region EC2 migration with Global Accelerator is far more effort than needed. C is wrong because replication rules and per-location redirection require significant custom work. D is wrong because Global Accelerator cannot front an S3 bucket directly.",
   "domain": "Design High-Performing Architectures"
  },
  {
@@ -3101,7 +3101,7 @@ const SAA_Q7 = [
   "ans": [
    1
   ],
-  "exp": "RDS Performance Insights provides built-in database load, CPU, and memory metrics directly in the console to evaluate utilization and rightsize the DB instance without custom log exports or agents.",
+  "exp": "A is wrong because CloudTrail records API calls and not utilization, so query counts do not show sizing needs. B is correct: RDS Performance Insights provides built-in database load, CPU, and memory metrics directly in the console to evaluate utilization and rightsize the DB instance without custom log exports or agents. C is wrong because X-Ray traces application requests and does not measure database capacity. D is wrong because exporting metrics and writing queries is manual work compared with built-in tooling.",
   "domain": "Design Cost-Optimized Architectures"
  },
  {
@@ -3116,7 +3116,7 @@ const SAA_Q7 = [
   "ans": [
    1
   ],
-  "exp": "Serverless AWS Glue handles managed ETL, AWS Step Functions orchestrates the pipeline visually, and Amazon QuickSight delivers BI dashboards and visualizations with minimal custom coding.",
+  "exp": "A is wrong because EMR with a custom Scala script takes a lot of development, and OpenSearch is not a BI visualization service. B is correct: Serverless AWS Glue handles managed ETL, AWS Step Functions orchestrates the pipeline visually, and Amazon QuickSight delivers BI dashboards and visualizations with minimal custom coding. C is wrong because Lambda has time and memory limits and needs custom code for large ETL jobs. D is wrong because custom scripts on EC2 are high effort, Glue is not used to orchestrate them, and DataBrew prepares data rather than building dashboards.",
   "domain": "Design High-Performing Architectures"
  },
  {
@@ -3131,7 +3131,7 @@ const SAA_Q7 = [
   "ans": [
    3
   ],
-  "exp": "AWS Transit Gateway acts as a regional hub-and-spoke router that scales to thousands of VPC attachments, whereas VPC peering is non-transitive and capped at 125 peering connections per VPC.",
+  "exp": "A is wrong because a VPN mesh between more than 1,000 VPCs is unmanageable. B is wrong because a public virtual interface reaches public AWS services and not VPC resources. C is wrong because full-mesh peering would need hundreds of thousands of connections and exceeds peering limits. D is correct: AWS Transit Gateway acts as a regional hub-and-spoke router that scales to thousands of VPC attachments, whereas VPC peering is non-transitive and capped at 125 peering connections per VPC.",
   "domain": "Design High-Performing Architectures"
  },
  {
@@ -3146,7 +3146,7 @@ const SAA_Q7 = [
   "ans": [
    0
   ],
-  "exp": "A gp2 volume is hard-capped at 250 MiB/s throughput regardless of size. Switching to a gp3 volume configured for 1,000 MB/s throughput and 5,000 IOPS delivers four times the gp2 throughput ceiling.",
+  "exp": "A is correct: A gp2 volume is hard-capped at 250 MiB/s throughput regardless of size. Switching to a gp3 volume configured for 1,000 MB/s throughput and 5,000 IOPS delivers four times the gp2 throughput ceiling. B is wrong because raising IOPS does not lift the gp2 throughput ceiling, which is the actual bottleneck. C is wrong because io2 costs more, and changing to 128 KiB operations does not reach the required throughput. D is wrong because gp2 throughput is capped at 250 MiB/s regardless of volume size, so a bigger volume does not fix it.",
   "domain": "Design High-Performing Architectures"
  },
  {
@@ -3161,7 +3161,7 @@ const SAA_Q7 = [
   "ans": [
    2
   ],
-  "exp": "AWS Control Tower with Account Factory automatically enforces standard guardrails and AWS Config resource tracking on new accounts, while an organizational CloudTrail trail centrally audits user API activity.",
+  "exp": "A is wrong because Config aggregation records resource configuration and not user activity, and it does not apply standard controls to new accounts. B is wrong because per-account CloudTrail setup is manual and gives no standard controls on new accounts. C is correct: AWS Control Tower with Account Factory automatically enforces standard guardrails and AWS Config resource tracking on new accounts, while an organizational CloudTrail trail centrally audits user API activity. D is wrong because an organization trail audits activity, but creating accounts only through Organizations applies no standard guardrails.",
   "domain": "Design Secure Architectures"
  },
  {
@@ -3176,7 +3176,7 @@ const SAA_Q7 = [
   "ans": [
    2
   ],
-  "exp": "Multi-Region API Gateway deployments use Regional custom domain endpoints, which require creating an ACM certificate in each respective Region and attaching it locally.",
+  "exp": "A is wrong because ACM certificates are Regional, so a certificate from another Region cannot be used for Regional endpoints. B is wrong because there is no global ACM certificate for Regional API Gateway custom domains. C is correct: Multi-Region API Gateway deployments use Regional custom domain endpoints, which require creating an ACM certificate in each respective Region and attaching it locally. D is wrong because a certificate in us-east-1 is required only for edge-optimized endpoints, not for Regional APIs in other Regions.",
   "domain": "Design Secure Architectures"
  },
  {
@@ -3191,7 +3191,7 @@ const SAA_Q7 = [
   "ans": [
    2
   ],
-  "exp": "AWS Secrets Manager stores JSON credentials and individual API keys securely, enables fine-grained role-based IAM policies per secret, and supports built-in multi-Region secret replication.",
+  "exp": "A is wrong because EFS provides shared file storage but not per-key, role-based secret access or cross-Region copies of secrets. B is wrong because DocumentDB is not a secrets store, has no per-secret access control, and does not replicate secrets across Regions on its own. C is correct: AWS Secrets Manager stores JSON credentials and individual API keys securely, enables fine-grained role-based IAM policies per secret, and supports built-in multi-Region secret replication. D is wrong because S3 with client-side encryption adds key management work and lacks fine-grained access to individual secrets.",
   "domain": "Design Secure Architectures"
  },
  {
@@ -3206,7 +3206,7 @@ const SAA_Q7 = [
   "ans": [
    0
   ],
-  "exp": "Serverless hosting with S3, CloudFront, API Gateway, and Lambda eliminates server patching, and DynamoDB on-demand capacity scales both reads and writes rapidly (unlike Aurora Auto Scaling, which scales read replicas only).",
+  "exp": "A is correct: Serverless hosting with S3, CloudFront, API Gateway, and Lambda eliminates server patching, and DynamoDB on-demand capacity scales both reads and writes rapidly (unlike Aurora Auto Scaling, which scales read replicas only). B is wrong because Aurora Auto Scaling adds read replicas only, so write capacity does not scale quickly. C is wrong because hosting everything on EC2 means servers to patch and maintain, and provisioned write capacity does not adapt to demand. D is wrong because hosting everything on EC2 means servers to patch and maintain, and Aurora does not scale write capacity quickly.",
   "domain": "Design High-Performing Architectures"
  },
  {
@@ -3221,7 +3221,7 @@ const SAA_Q7 = [
   "ans": [
    0
   ],
-  "exp": "Enabling S3 Versioning with S3 Object Lock in compliance mode enforces immutable WORM retention for 1 year that no user (including root) can delete or overwrite, while keeping logs readable immediately.",
+  "exp": "A is correct: Enabling S3 Versioning with S3 Object Lock in compliance mode enforces immutable WORM retention for 1 year that no user (including root) can delete or overwrite, while keeping logs readable immediately. B is wrong because Transfer Acceleration does not prevent deletion, and moving objects to Glacier does not stop overwrites. C is wrong because versioning alone still lets users delete versions, and lifecycle rules do not lock objects. D is wrong because a custom Lambda check does not prevent deletion or overwriting, and Deep Archive objects are not readily available for reads.",
   "domain": "Design Secure Architectures"
  },
  {
@@ -3236,7 +3236,7 @@ const SAA_Q7 = [
   "ans": [
    3
   ],
-  "exp": "AWS Cost and Usage Reports in S3 processed by AWS Glue and visualized in Amazon QuickSight give stakeholders interactive account- and service-level dashboards plus automated scheduled Monday email reports.",
+  "exp": "A is wrong because Budgets alerts on spend rather than month-over-month change by service, and manual weekly reports add overhead. B is wrong because Anomaly Detection flags unusual spend and not a fixed 15% month-over-month change, and reports are compiled manually. C is wrong because a custom Lambda, DynamoDB, and SES solution means high development and maintenance effort. D is correct: AWS Cost and Usage Reports in S3 processed by AWS Glue and visualized in Amazon QuickSight give stakeholders interactive account- and service-level dashboards plus automated scheduled Monday email reports.",
   "domain": "Design Cost-Optimized Architectures"
  },
  {
@@ -3251,7 +3251,7 @@ const SAA_Q7 = [
   "ans": [
    1
   ],
-  "exp": "Amazon FSx for Lustre persistent file systems provide sub-millisecond latency and massive parallel HPC throughput while replicating data and replacing failed storage servers automatically for high availability.",
+  "exp": "A is wrong because scratch file systems are not replicated, so they are not highly available. B is correct: Amazon FSx for Lustre persistent file systems provide sub-millisecond latency and massive parallel HPC throughput while replicating data and replacing failed storage servers automatically for high availability. C is wrong because EFS Bursting throughput cannot sustain very high throughput for thousands of instances. D is wrong because EFS latency is higher than sub-millisecond, and it is not designed for HPC-scale throughput.",
   "domain": "Design High-Performing Architectures"
  },
  {
@@ -3266,7 +3266,7 @@ const SAA_Q7 = [
   "ans": [
    2
   ],
-  "exp": "AWS Transfer Family provides a fully managed scalable SFTP endpoint backed by S3, and integrating AWS Directory Service via AD Connector authenticates users against on-premises Active Directory without custom IdP code.",
+  "exp": "A is wrong because an S3 File Gateway provides SMB or NFS shares and not SFTP. B is wrong because running your own SFTP servers on EC2 means managing and scaling them yourself. C is correct: AWS Transfer Family provides a fully managed scalable SFTP endpoint backed by S3, and integrating AWS Directory Service via AD Connector authenticates users against on-premises Active Directory without custom IdP code. D is wrong because a custom identity provider means building and maintaining an identity API, which is more work than using an AD Connector.",
   "domain": "Design Secure Architectures"
  },
  {
@@ -3281,7 +3281,7 @@ const SAA_Q7 = [
   "ans": [
    0
   ],
-  "exp": "Serving active pictures from Amazon S3 behind CloudFront supports frequent 30-day access, and an S3 Lifecycle rule transitioning objects to S3 Glacier Flexible Retrieval after 30 days minimizes archival storage cost.",
+  "exp": "A is correct: Serving active pictures from Amazon S3 behind CloudFront supports frequent 30-day access, and an S3 Lifecycle rule transitioning objects to S3 Glacier Flexible Retrieval after 30 days minimizes archival storage cost. B is wrong because Deep Archive retrieval takes hours, which does not fit pictures that are used often in the first 30 days. C is wrong because EBS costs more per GB than S3 and is tied to the instance. D is wrong because EFS costs more than S3 for storing pictures.",
   "domain": "Design Cost-Optimized Architectures"
  },
  {
@@ -3298,7 +3298,7 @@ const SAA_Q7 = [
    0,
    2
   ],
-  "exp": "VPC peering routes traffic privately over the AWS network between the two VPCs, and configuring an SSL certificate on the MySQL server encrypts traffic in transit (RDS Proxy does not support self-managed EC2 databases, and NACLs do not accept security group IDs).",
+  "exp": "A is correct: peering gives private connectivity between the VPCs, with routes sending the traffic across the connection. B is wrong because RDS Proxy works with RDS and Aurora databases and not MySQL running on EC2. C is correct: SSL on the MySQL instance encrypts the traffic in transit between the application and the database. D is wrong because allowing a public IP address sends traffic over the public internet, which is not private. E is wrong because security group IDs cannot be used in network ACLs, because ACLs filter by IP range.",
   "domain": "Design Secure Architectures",
   "multi": true
  },
@@ -3316,7 +3316,7 @@ const SAA_Q7 = [
    1,
    3
   ],
-  "exp": "Storing static webpages in Amazon S3 with Cross-Region Replication (CRR) and configuring an Amazon CloudFront origin group across both buckets delivers automatic multi-Region origin failover.",
+  "exp": "A is wrong because a gp2 volume cannot be shared between instances and exists in a single AZ. B is correct: S3 stores the pages durably, and the replica bucket in another Region adds fault tolerance. C is wrong because an ALB does not make a shared gp2 volume possible, and the volume remains a single point of failure. D is correct: a CloudFront origin group fails over to the replicated bucket if the primary origin becomes unavailable. E is wrong because two network interfaces on instances do not provide fault tolerance if the instance or AZ fails.",
   "domain": "Design Resilient Architectures",
   "multi": true
  },
@@ -3332,7 +3332,7 @@ const SAA_Q7 = [
   "ans": [
    2
   ],
-  "exp": "A 4-hour RTO and 1-hour RPO are satisfied by hourly cross-Region snapshots via AWS Backup and restoring EC2 instances only when needed, avoiding 24/7 compute charges in the secondary Region.",
+  "exp": "A is wrong because running a smaller fleet continuously in the secondary Region adds ongoing cost beyond what a 4-hour RTO needs. B is wrong because active-active requires refactoring and is the most expensive option. C is correct: A 4-hour RTO and 1-hour RPO are satisfied by hourly cross-Region snapshots via AWS Backup and restoring EC2 instances only when needed, avoiding 24/7 compute charges in the secondary Region. D is wrong because DataSync does not copy EBS volumes, and a similar fleet running in the second Region is costly.",
   "domain": "Design Resilient Architectures"
  },
  {
@@ -3347,7 +3347,7 @@ const SAA_Q7 = [
   "ans": [
    1
   ],
-  "exp": "EC2 hibernation writes in-memory RAM contents to the encrypted EBS root volume (supported for up to 60 days), preserves the private IPv4 address, and pauses EC2 compute billing while hibernated.",
+  "exp": "A is wrong because terminating the instance loses its RAM contents and can change its private IP address. B is correct: EC2 hibernation writes in-memory RAM contents to the encrypted EBS root volume (supported for up to 60 days), preserves the private IPv4 address, and pauses EC2 compute billing while hibernated. C is wrong because terminating and restoring from a backup loses RAM contents and does not preserve the private IPv4 address. D is wrong because stopping the instance discards RAM contents, while hibernation saves them.",
   "domain": "Design Cost-Optimized Architectures"
  },
  {
@@ -3362,7 +3362,7 @@ const SAA_Q7 = [
   "ans": [
    1
   ],
-  "exp": "Amazon Route 53 does not charge for DNS queries to Alias records that point to an Amazon CloudFront distribution, whereas standard CNAME queries incur per-query charges.",
+  "exp": "A is wrong because CNAME queries are billed, while alias queries to CloudFront are free, so it costs more. B is correct: Amazon Route 53 does not charge for DNS queries to Alias records that point to an Amazon CloudFront distribution, whereas standard CNAME queries incur per-query charges. C is wrong because pointing to the application's IP address bypasses CloudFront. D is wrong because a PTR record is for reverse DNS lookups and does not forward traffic.",
   "domain": "Design Cost-Optimized Architectures"
  },
  {
@@ -3377,7 +3377,7 @@ const SAA_Q7 = [
   "ans": [
    2
   ],
-  "exp": "An Amazon RDS Multi-AZ DB cluster deployment provides automatic failover plus two readable standby DB instances for reporting queries, whereas a standard Multi-AZ DB instance standby cannot serve read traffic.",
+  "exp": "A is wrong because DynamoDB is NoSQL, so the PostgreSQL application would need redesign. B is wrong because the standby in a Multi-AZ DB instance does not serve reads, so there is no dedicated read capacity. C is correct: An Amazon RDS Multi-AZ DB cluster deployment provides automatic failover plus two readable standby DB instances for reporting queries, whereas a standard Multi-AZ DB instance standby cannot serve read traffic. D is wrong because cross-Region read replicas do not provide automatic failover during maintenance.",
   "domain": "Design Resilient Architectures"
  },
  {
@@ -3392,7 +3392,7 @@ const SAA_Q7 = [
   "ans": [
    1
   ],
-  "exp": "Amazon Neptune is AWS's managed graph database purpose-built for social relationship queries, and Neptune Streams captures a real-time ordered sequence of changes made to the graph.",
+  "exp": "A is wrong because Memcached is a cache and not a durable database for relationships. B is correct: Amazon Neptune is AWS's managed graph database purpose-built for social relationship queries, and Neptune Streams captures a real-time ordered sequence of changes made to the graph. C is wrong because Keyspaces is a Cassandra-compatible wide-column store and not a graph database. D is wrong because running SQL Server on EC2 is high overhead, and Neptune Streams works only with Neptune.",
   "domain": "Design High-Performing Architectures"
  },
  {
@@ -3407,7 +3407,7 @@ const SAA_Q7 = [
   "ans": [
    3
   ],
-  "exp": "Deploying a NAT gateway in a public subnet in each Availability Zone allows outbound patch downloads without exposing private instances to inbound connections, while eliminating cross-AZ failure dependencies.",
+  "exp": "A is wrong because public subnets with Elastic IPs make the instances directly reachable from the internet. B is wrong because a VPC can have only one internet gateway, and public subnets expose the instances. C is wrong because a single NAT gateway in one AZ is a single point of failure for the other AZ. D is correct: Deploying a NAT gateway in a public subnet in each Availability Zone allows outbound patch downloads without exposing private instances to inbound connections, while eliminating cross-AZ failure dependencies.",
   "domain": "Design Resilient Architectures"
  },
  {
@@ -3422,7 +3422,7 @@ const SAA_Q7 = [
   "ans": [
    3
   ],
-  "exp": "Amazon S3 File Gateway presents local SMB and NFS file shares with local caching for active data while storing files directly as native Amazon S3 objects managed by S3 Lifecycle rules.",
+  "exp": "A is wrong because Volume Gateway presents iSCSI block volumes and not SMB and NFS file shares. B is wrong because Tape Gateway is a virtual tape library for backup software. C is wrong because FSx File Gateway provides access to FSx for Windows File Server over SMB and does not move NFS data to S3. D is correct: Amazon S3 File Gateway presents local SMB and NFS file shares with local caching for active data while storing files directly as native Amazon S3 objects managed by S3 Lifecycle rules.",
   "domain": "Design Cost-Optimized Architectures"
  },
  {
@@ -3437,7 +3437,7 @@ const SAA_Q7 = [
   "ans": [
    2
   ],
-  "exp": "Amazon DocumentDB is a fully managed document database service compatible with MongoDB wire-protocol drivers and query syntax, enabling migration without application code modifications.",
+  "exp": "A is wrong because DynamoDB uses its own API, so the application code would have to change. B is wrong because Aurora PostgreSQL is relational and does not support document-database drivers. C is correct: Amazon DocumentDB is a fully managed document database service compatible with MongoDB wire-protocol drivers and query syntax, enabling migration without application code modifications. D is wrong because RDS for PostgreSQL is relational and does not support document-database drivers.",
   "domain": "Design High-Performing Architectures"
  },
  {
@@ -3452,7 +3452,7 @@ const SAA_Q7 = [
   "ans": [
    2
   ],
-  "exp": "Attaching an IAM role via an IAM instance profile in AWS CloudFormation delivers short-lived, automatically rotated credentials to EC2 instances without storing static IAM access keys.",
+  "exp": "A is wrong because access keys in UserData can be read from the template and the instance. B is wrong because long-term access keys stored in S3 can still leak, and the instances would have to retrieve them. C is correct: Attaching an IAM role via an IAM instance profile in AWS CloudFormation delivers short-lived, automatically rotated credentials to EC2 instances without storing static IAM access keys. D is wrong because retrieving keys with a script still stores long-term credentials on the instances.",
   "domain": "Design Secure Architectures"
  },
  {
@@ -3467,7 +3467,7 @@ const SAA_Q7 = [
   "ans": [
    2
   ],
-  "exp": "Because the batch jobs are fault-tolerant and run only 6 hours per day, EC2 Spot Instances offer deep compute discounts without paying 24/7 hourly commitments like Savings Plans or Reserved Instances.",
+  "exp": "A is wrong because a Savings Plan commits spend around the clock, while the jobs run only six hours a night. B is wrong because a Reserved Instance is a continuous commitment for a specific instance type. C is correct: Because the batch jobs are fault-tolerant and run only 6 hours per day, EC2 Spot Instances offer deep compute discounts without paying 24/7 hourly commitments like Savings Plans or Reserved Instances. D is wrong because larger instances cost more and do not lower the price.",
   "domain": "Design Cost-Optimized Architectures"
  },
  {
@@ -3482,7 +3482,7 @@ const SAA_Q7 = [
   "ans": [
    2
   ],
-  "exp": "Applying a service control policy (SCP) to the production OU centrally restricts maximum permitted AWS services for all principals in the production account without per-user IAM policy management.",
+  "exp": "A is wrong because a customer managed policy applied to users has to be managed per user and does not set organization-wide guardrails. B is wrong because a job function policy grants permissions and does not limit which services are available. C is correct: Applying a service control policy (SCP) to the production OU centrally restricts maximum permitted AWS services for all principals in the production account without per-user IAM policy management. D is wrong because IAM policies are not applied in API Gateway to restrict an account.",
   "domain": "Design Secure Architectures"
  },
  {
@@ -3497,7 +3497,7 @@ const SAA_Q7 = [
   "ans": [
    1
   ],
-  "exp": "Standard Amazon EFS automatically scales storage capacity up or down as files are added and replicates data across multiple Availability Zones for shared multi-AZ EC2 mounts.",
+  "exp": "A is wrong because an EBS volume attaches to one instance in a single AZ, so it cannot be shared across AZs. B is correct: Standard Amazon EFS automatically scales storage capacity up or down as files are added and replicates data across multiple Availability Zones for shared multi-AZ EC2 mounts. C is wrong because EFS One Zone stores data in one AZ, so it is not highly available across AZs. D is wrong because instance store volumes are local and ephemeral and cannot be shared.",
   "domain": "Design Resilient Architectures"
  },
  {
@@ -3512,7 +3512,7 @@ const SAA_Q7 = [
   "ans": [
    2
   ],
-  "exp": "AWS Systems Manager State Manager associations execute prebuilt AWS-StartRdsInstance and AWS-StopRdsInstance Automation runbooks on a schedule targeting resource tags directly without writing custom Lambda code.",
+  "exp": "A is wrong because CloudWatch alarms track metrics and do not provide scheduling, and the Lambda adds custom code. B is wrong because Trusted Advisor does not schedule start and stop actions. C is correct: AWS Systems Manager State Manager associations execute prebuilt AWS-StartRdsInstance and AWS-StopRdsInstance Automation runbooks on a schedule targeting resource tags directly without writing custom Lambda code. D is wrong because EventBridge with Lambda means custom functions to write and maintain.",
   "domain": "Design Cost-Optimized Architectures"
  },
  {
@@ -3527,7 +3527,7 @@ const SAA_Q7 = [
   "ans": [
    1
   ],
-  "exp": "Amazon ECR emits image scan completion events natively to Amazon EventBridge, which routes CVE vulnerability alerts straight to an Amazon SNS email topic with zero custom scripts or code.",
+  "exp": "A is wrong because a cron-based script needs a host to run on and does not send email. B is correct: Amazon ECR emits image scan completion events natively to Amazon EventBridge, which routes CVE vulnerability alerts straight to an Amazon SNS email topic with zero custom scripts or code. C is wrong because a custom Lambda function must be written and maintained, and it only polls daily. D is wrong because CloudWatch Logs Insights alarms do not read ECR scan findings.",
   "domain": "Design Secure Architectures"
  },
  {
@@ -3542,7 +3542,7 @@ const SAA_Q7 = [
   "ans": [
    3
   ],
-  "exp": "API Gateway REST APIs have a hard 10 MB payload limit and Lambda synchronous invocations cap at 6 MB. Returning an S3 presigned URL lets the mobile app upload 12 MB videos directly to Amazon S3.",
+  "exp": "A is wrong because splitting files inside Lambda does not avoid the API Gateway payload limit and adds code. B is wrong because Transfer Acceleration speeds S3 transfers, but the upload still passes through API Gateway's 10 MB limit. C is wrong because replacing Lambda with EC2 and a private integration adds infrastructure to manage. D is correct: API Gateway REST APIs have a hard 10 MB payload limit and Lambda synchronous invocations cap at 6 MB. Returning an S3 presigned URL lets the mobile app upload 12 MB videos directly to Amazon S3.",
   "domain": "Design High-Performing Architectures"
  },
  {
@@ -3557,7 +3557,7 @@ const SAA_Q7 = [
   "ans": [
    1
   ],
-  "exp": "AWS PrivateLink exposes the application via an endpoint service in VPC A and an interface VPC endpoint in VPC B, allowing private communication even when VPCs have overlapping IPv4 CIDR blocks.",
+  "exp": "A is wrong because VPC peering does not work with overlapping CIDR ranges. B is correct: AWS PrivateLink exposes the application via an endpoint service in VPC A and an interface VPC endpoint in VPC B, allowing private communication even when VPCs have overlapping IPv4 CIDR blocks. C is wrong because a transit gateway cannot route between VPCs with overlapping CIDRs. D is wrong because an IPsec tunnel between VPCs still needs routing, which overlapping CIDRs break.",
   "domain": "Design Secure Architectures"
  },
  {
@@ -3572,7 +3572,7 @@ const SAA_Q7 = [
   "ans": [
    0
   ],
-  "exp": "Native Amazon EBS encryption offloads AES-256 encryption operations to underlying AWS Nitro hardware, protecting sensitive data transparently without degrading application compute performance.",
+  "exp": "A is correct: Native Amazon EBS encryption offloads AES-256 encryption operations to underlying AWS Nitro hardware, protecting sensitive data transparently without degrading application compute performance. B is wrong because rewriting the application to use S3 changes the architecture and adds latency. C is wrong because a custom encryption algorithm is insecure and uses CPU, which hurts performance. D is wrong because ephemeral drives lose data when the instance stops, and an encrypted root volume does not protect the data stored on them.",
   "domain": "Design Secure Architectures"
  },
  {
@@ -3587,7 +3587,7 @@ const SAA_Q7 = [
   "ans": [
    3
   ],
-  "exp": "An explicit Deny SCP on the root or development OU cannot be overridden by any Allow policy. Attaching the Deny SCP only to the production OU and setting an IAM permissions boundary on DevAdminRole restricts maximum permissions permanently to ec2:RunInstances.",
+  "exp": "A is wrong because denying ec2:* on the development OU blocks EC2 there, and an explicit deny cannot be overridden by an IAM allow. B is wrong because attaching the deny at the root applies it to every OU including development, and an allow SCP cannot override an explicit deny. C is wrong because this relies on an IAM policy that future IAM policies could change, with no permissions boundary to limit it. D is correct: An explicit Deny SCP on the root or development OU cannot be overridden by any Allow policy. Attaching the Deny SCP only to the production OU and setting an IAM permissions boundary on DevAdminRole restricts maximum permissions permanently to ec2:RunInstances.",
   "domain": "Design Secure Architectures"
  },
  {
@@ -3602,7 +3602,7 @@ const SAA_Q7 = [
   "ans": [
    2
   ],
-  "exp": "Converting the existing DynamoDB table into a DynamoDB global table by adding a replica Region automatically enables managed multi-active reads and writes in both Regions with low local latency.",
+  "exp": "A is wrong because a GSI is unrelated to replication, and the steps described are not how a global table is created. B is wrong because a custom Streams and KCL application is high effort and not managed multi-active replication. C is correct: Converting the existing DynamoDB table into a DynamoDB global table by adding a replica Region automatically enables managed multi-active reads and writes in both Regions with low local latency. D is wrong because a custom Lambda copy function is high effort and does not give managed multi-active replication.",
   "domain": "Design Resilient Architectures"
  },
  {
@@ -3617,7 +3617,7 @@ const SAA_Q7 = [
   "ans": [
    0
   ],
-  "exp": "AWS KMS encrypts records at rest, an S3 bucket policy using aws:SecureTransport enforces HTTPS in transit, IAM policies control access, and AWS CloudTrail logs all S3 bucket and object access events.",
+  "exp": "A is correct: AWS KMS encrypts records at rest, an S3 bucket policy using aws:SecureTransport enforces HTTPS in transit, IAM policies control access, and AWS CloudTrail logs all S3 bucket and object access events. B is wrong because Nitro Enclaves are not used to encrypt S3 data at rest, and KMS does not encrypt data in transit. C is wrong because Cognito user pools do not control S3 object access directly, and nothing enforces encryption in transit. D is wrong because adding CloudFront with SSE-S3 default settings adds components and does not enforce monitoring of all bucket access.",
   "domain": "Design Secure Architectures"
  },
  {
@@ -3634,7 +3634,7 @@ const SAA_Q7 = [
    0,
    3
   ],
-  "exp": "Multiple condition operators inside a Deny statement evaluate with logical AND. Combining NotIpAddressIfExists for 10.0.0.0/8 with BoolIfExists false checks on aws:PrincipalIsAWSService and aws:ViaAWSService denies access only when traffic is outside the corporate network AND not from an AWS service.",
+  "exp": "A is correct: it denies requests whose source IP is outside the 10.0.0.0/8 corporate range. B is wrong because aws:SourceIp is an IP-address key, and string operators with wildcards do not evaluate CIDR ranges. C is wrong because a Null condition tests whether a key is present and not whether the principal is an AWS service. D is correct: it denies requests that are not made by an AWS service principal or on behalf of one. E is wrong because IpAddressIfExists matches the corporate range, so in a Deny statement it would block the corporate network.",
   "domain": "Design Secure Architectures",
   "multi": true
  }
